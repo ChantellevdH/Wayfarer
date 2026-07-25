@@ -7,7 +7,7 @@ const RANGE_M   = 60;        // metres you must be within to spin
 const COOLDOWN  = 20*60*60*1000; // 20h — so a daily habit never gets blocked by clock drift
 const SPIN_ARC  = 900;       // degrees of rotation to complete a spin
 const BUILDER_PIN = 'lemorne'; // builder mode password — change it here
-const APP_VER = 'v23';
+const APP_VER = 'v25';
 
 /* ---------- Regions you can pre-cache ---------- */
 const REGIONS = [
@@ -20,6 +20,8 @@ const REGIONS = [
   {id:'centurion', name:'Centurion & Pretoria West', icon:'🏏', bbox:[-25.95,28.00,-25.70,28.20], z:[10,11,12,13,14]},
   {id:'pta',  name:'Pretoria East',        icon:'🌳', bbox:[-25.92,28.15,-25.72,28.35], z:[10,11,12,13,14]},
   {id:'cpt',  name:'Cape Town',            icon:'⛰',  bbox:[-34.10,18.30,-33.75,18.75], z:[10,11,12,13,14]},
+  {id:'normandy', name:'Normandy (France)',  icon:'⚓', bbox:[48.30,-1.95,49.95,1.80], z:[8,9,10,11,12]},
+  {id:'dday',   name:'Normandy: D-Day Coast', icon:'🎖', bbox:[49.05,-1.45,49.70,-0.15], z:[9,10,11,12,13]},
   {id:'kampen', name:'Kampen & Zwolle (NL)',  icon:'🌷', bbox:[52.40,5.70,52.70,6.20], z:[10,11,12,13,14]},
   {id:'randstad', name:'Randstad (Netherlands)', icon:'🚲', bbox:[51.80,3.90,52.50,5.20], z:[9,10,11,12,13]},
   {id:'fw',   name:'Fort Worth (TX)',       icon:'🤠', bbox:[32.55,-97.75,32.95,-97.15], z:[10,11,12,13,14]},
@@ -33,7 +35,7 @@ const REGIONS = [
    so the same beach always yields the same stamp. Rares are earned. */
 const KINDS = [
   {cat:'Beaches & coast', desc:'Beaches, bays, and lagoons',
-   test:/beach|plage|bay|baie|lagoon|coast|island|île|islet|waterfront/i, gl:'🐚', com:'Seashell', rare:'Pearl', line:'Picked from the wrack line.'},
+   test:/beach|plage|\bbay\b|\bbaie\b|lagoon|coast|island|île|islet|waterfront/i, gl:'🐚', com:'Seashell', rare:'Pearl', line:'Picked from the wrack line.'},
   {cat:'Peaks & koppies', desc:'Mountains, hills, and summits',
    test:/mount|peak|morne|hill|summit|koppie|crater|dune|coloured earths/i, gl:'🪨', com:'Summit Stone', rare:'Mountain Crystal', line:'Chipped from the ridge.'},
   {cat:'Waterfalls', desc:'Falls and cascades',
@@ -51,7 +53,7 @@ const KINDS = [
   {cat:'Forts & ruins', desc:'Castles, forts, ruins, and ancient sites',
    test:/fort|ruin|castle|archaeolog|heritage/i, gl:'🏰', com:'Cannonball', rare:"King's Seal", line:'Dug from the ramparts.'},
   {cat:'Museums & monuments', desc:'Museums, galleries, statues, and memorials',
-   test:/museum|gallery|monument|memorial|statue|sculpture|artwork|house|homestead|manor|buildings|ghat|depot/i, gl:'🗝', com:'Iron Key', rare:'Golden Key', line:'Lifted from the archive.'},
+   test:/museum|gallery|monument|memorial|statue|sculpture|artwork|\bhouse\b|homestead|manor|buildings|ghat|depot/i, gl:'🗝', com:'Iron Key', rare:'Golden Key', line:'Lifted from the archive.'},
   {cat:'Markets', desc:'Markets and bazaars',
    test:/market|bazaar|marché/i, gl:'🧂', com:'Spice Pouch', rare:'Golden Saffron', line:'Traded at the stall.'},
   {cat:'Casinos & theatres', desc:'Casinos, theatres, and cinemas',
@@ -79,6 +81,51 @@ function kindFor(name, cats){
    or you forgot to cache before losing signal. Wikidata results merge
    on top of these when a region is cached. */
 const SEED = {
+normandy:[
+ ['seed-nor-1','Mont-Saint-Michel',48.6360,-1.5115,'Abbey on a tidal island, cut off by the sea at high tide.','cat:Museums & monuments'],
+ ['seed-nor-2','Pointe du Hoc',49.3947,-0.9894,'Clifftop gun battery scaled by Rangers on D-Day, still cratered.','cat:Forts & ruins'],
+ ['seed-nor-3','Normandy American Cemetery',49.3595,-0.8556,'Nearly 9,400 graves above Omaha Beach.','cat:Museums & monuments'],
+ ['seed-nor-4','Omaha Beach',49.3700,-0.8800,'The bloodiest of the five landing beaches.'],
+ ['seed-nor-5','Utah Beach',49.4153,-1.1758,'Westernmost landing beach, taken at lightest cost.'],
+ ['seed-nor-6','Sainte-Mere-Eglise Church',49.4083,-1.3158,'A paratrooper hung from this steeple through the night of 6 June.'],
+ ['seed-nor-7','Arromanches Mulberry Harbour',49.3400,-0.6200,'Concrete caissons of the artificial harbour, still in the bay.','cat:Museums & monuments'],
+ ['seed-nor-8','Juno Beach Centre',49.3364,-0.4614,'Canadian museum on the beach the Canadians took.','cat:Museums & monuments'],
+ ['seed-nor-9','Pegasus Bridge',49.2422,-0.2742,'First objective of D-Day, seized by glider troops after midnight.'],
+ ['seed-nor-10','Bayeux Cathedral',49.2761,-0.7032,'Norman-Gothic cathedral, first home of the Tapestry.'],
+ ['seed-nor-11','Bayeux Tapestry Museum',49.2743,-0.6994,'Seventy metres of embroidery telling the 1066 conquest.'],
+ ['seed-nor-12','Bayeux War Cemetery',49.2731,-0.7104,'The largest Commonwealth cemetery of the Normandy campaign.','cat:Museums & monuments'],
+ ['seed-nor-13','Longues-sur-Mer Battery',49.3436,-0.6944,'The only battery on the coast with its original guns in place.','cat:Forts & ruins'],
+ ['seed-nor-14','Caen Memorial Museum',49.1988,-0.3852,'Normandy war museum built over a German command bunker.'],
+ ['seed-nor-15','Chateau de Caen',49.1868,-0.3617,'One of the largest medieval fortresses in Europe, built by William.','cat:Forts & ruins'],
+ ['seed-nor-16','Abbaye aux Hommes',49.1808,-0.3702,'William the Conqueror founded it and is buried here.','cat:Places of worship'],
+ ['seed-nor-17','Cite de la Mer, Cherbourg',49.6455,-1.6180,'Maritime museum with a nuclear submarine you can walk through.','cat:Museums & monuments'],
+ ['seed-nor-18','Chateau de Falaise',48.8933,-0.2044,'Birthplace of William the Conqueror.','cat:Forts & ruins'],
+ ['seed-nor-19','Roche d Oetre Viewpoint',48.8178,-0.4058,'Cliff above the Rouvre gorge, the high point of Norman Switzerland.'],
+ ['seed-nor-20','Goury Lighthouse',49.7147,-1.9422,'Offshore tower in the fierce race off Cap de la Hague.'],
+ ['seed-nor-21','Nez de Jobourg (Cap de la Hague)',49.6817,-1.9394,'Among the highest sea cliffs in Europe.'],
+ ['seed-nor-22','Saint-Vaast-la-Hougue Vauban Tower',49.5878,-1.2661,'UNESCO-listed Vauban sea tower guarding the anchorage.','cat:Forts & ruins'],
+ ['seed-nor-23','Barfleur Harbour',49.6714,-1.2636,'Granite fishing village; William sailed for England from here.','cat:Beaches & coast'],
+ ['seed-nor-24','Coutances Cathedral',49.0464,-1.4442,'Norman Gothic towers visible for miles across the bocage.'],
+ ['seed-nor-25','Granville Ramparts',48.8386,-1.5975,'Walled upper town on a rock above the bay.','cat:Forts & ruins'],
+ ['seed-nor-26','Etretat Falaise d Aval',49.7069,0.2003,'The arch and needle that Monet painted again and again.','cat:Beaches & coast'],
+ ['seed-nor-27','Etretat Chapelle Notre-Dame de la Garde',49.7108,0.2074,'Sailors chapel on the cliff above the town.','cat:Places of worship'],
+ ['seed-nor-28','Palais Benedictine, Fecamp',49.7561,0.3742,'Extravagant palace built for a liqueur distillery.','cat:Museums & monuments'],
+ ['seed-nor-29','Veules-les-Roses',49.8747,0.7961,'Watercress village on the shortest river in France.','cat:Rivers & lakes'],
+ ['seed-nor-30','Dieppe Castle',49.9236,1.0733,'Clifftop castle over the Channel port.'],
+ ['seed-nor-31','Honfleur Vieux Bassin',49.4222,0.2325,'Slate-fronted houses around the old harbour.','cat:Malls & squares'],
+ ['seed-nor-32','Sainte-Catherine Church, Honfleur',49.4244,0.2318,'The largest timber church in France, built by shipwrights.'],
+ ['seed-nor-33','Deauville Boardwalk',49.3608,0.0700,'Les Planches, with beach huts named for film stars.','cat:Beaches & coast'],
+ ['seed-nor-34','Saint-Joseph Church, Le Havre',49.4922,0.1053,'Concrete lantern tower, the spine of the rebuilt city.'],
+ ['seed-nor-35','Rouen Cathedral',49.4404,1.0950,'The facade Monet painted in thirty different lights.'],
+ ['seed-nor-36','Gros Horloge, Rouen',49.4419,1.0917,'Renaissance astronomical clock spanning the street.','cat:Museums & monuments'],
+ ['seed-nor-37','Place du Vieux-Marche, Rouen',49.4433,1.0869,'Where Joan of Arc was burned in 1431.','cat:Malls & squares'],
+ ['seed-nor-38','Jumieges Abbey',49.4322,0.8189,'Roofless white towers above the Seine, ruined at the Revolution.','cat:Forts & ruins'],
+ ['seed-nor-39','Chateau Gaillard, Les Andelys',49.2378,1.4028,'Richard the Lionheart built it in two years above the Seine.','cat:Forts & ruins'],
+ ['seed-nor-40','Monet Garden, Giverny',49.0761,1.5336,'The water lily pond and Japanese bridge he painted for decades.'],
+ ['seed-nor-41','Basilica of Saint Therese, Lisieux',49.1414,0.2225,'One of the largest churches built in the twentieth century.','cat:Places of worship'],
+ ['seed-nor-42','Basilica Notre-Dame, Alencon',48.4306,0.0925,'Flamboyant Gothic porch in the old lace town.','cat:Places of worship'],
+ ['seed-nor-43','Haras du Pin',48.7411,0.1553,'The national stud, called the Versailles of the horse.','cat:Museums & monuments'],
+],
 mru:[
  ['seed-mru-1','Le Morne Brabant',-20.4581,57.3200,'Basalt monolith on the south-west peninsula, a UNESCO site.'],
  ['seed-mru-2','Chamarel Seven Coloured Earths',-20.4278,57.3736,'Dunes of volcanic clay in seven distinct hues.'],
@@ -713,7 +760,27 @@ const W = {
   latMax:84, latMin:-58,
   scratched:new Set(), unlocked:new Set(),
   active:null, strokes:[], samples:{}, centroid:{}, bboxPx:{},
+  view:{k:1, tx:0, ty:0}, ptrs:new Map(), mode:null,
+  pinch0:null, lastTap:0, lastTapXY:[0,0],
 };
+
+function worldClampView(){
+  const v=W.view;
+  v.k = Math.min(8, Math.max(1, v.k));
+  v.tx = Math.min(0, Math.max(W.w - W.w*v.k, v.tx));
+  v.ty = Math.min(0, Math.max(W.h - W.h*v.k, v.ty));
+}
+function worldSetZoom(k, cx, cy){
+  // zoom about screen point (cx,cy)
+  const v=W.view, k0=v.k;
+  v.k = Math.min(8, Math.max(1, k));
+  v.tx = cx - (cx - v.tx) * (v.k/k0);
+  v.ty = cy - (cy - v.ty) * (v.k/k0);
+  worldClampView();
+  W.samples = {};          // sample coords are view-space; stale after zoom
+  W.active = null;
+  worldRender();
+}
 
 async function worldLoad(){
   if(W.loading) return;
@@ -731,7 +798,15 @@ async function worldLoad(){
 }
 
 function worldProj(lat,lng){
-  return [ (lng+180)/360*W.w, (W.latMax-Math.min(W.latMax,Math.max(W.latMin,lat)))/(W.latMax-W.latMin)*W.h ];
+  const bx = (lng+180)/360*W.w;
+  const by = (W.latMax-Math.min(W.latMax,Math.max(W.latMin,lat)))/(W.latMax-W.latMin)*W.h;
+  return [ bx*W.view.k + W.view.tx, by*W.view.k + W.view.ty ];
+}
+/* screen px → lng/lat, inverting the view transform */
+function worldUnproj(px,py){
+  const bx = (px - W.view.tx)/W.view.k;
+  const by = (py - W.view.ty)/W.view.k;
+  return [ bx/W.w*360-180, W.latMax - by/W.h*(W.latMax-W.latMin) ];
 }
 
 function pipRing(x,y,ring){
@@ -757,18 +832,35 @@ function pipFeature(f, lng, lat){
 function countryOf(lat,lng){
   if(!W.geo) return null;
   for(const f of W.feats) if(pipFeature(f,lng,lat)) return f.id;
-  return null;
+  // The bundled outlines are simplified, so a place on a cliff, a beach, or a
+  // harbour wall can sit just outside its own country. Fall back to the
+  // nearest boundary within roughly 55 km.
+  let best=null, bestD=0.5*0.5;
+  const kx=Math.cos(lat*Math.PI/180);
+  for(const f of W.feats){
+    const g=f.geometry, polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+    for(const poly of polys) for(const ring of poly){
+      for(const [plng,plat] of ring){
+        const dx=(plng-lng)*kx, dy=plat-lat, d=dx*dx+dy*dy;
+        if(d<bestD){ bestD=d; best=f.id; }
+      }
+    }
+  }
+  return best;
 }
 
 /* Which countries hold at least one of my stamps? */
 function worldUnlocked(){
   const out=new Set();
+  if(!W.geo) return out;          // never cache "no country" before data loads
   for(const s of S.stamps){
-    if(s._iso===undefined){
+    if(!s._iso){
       const p=S.pois.find(x=>x.id===s.poi);
-      s._iso = p ? countryOf(p.lat,p.lng) : null;
+      const iso = p ? countryOf(p.lat,p.lng) : null;
+      if(!iso) continue;          // retry on a later render
+      s._iso = iso;
     }
-    if(s._iso) out.add(s._iso);
+    out.add(s._iso);
   }
   return out;
 }
@@ -802,7 +894,7 @@ function worldPrep(f){
   }
   const diag=Math.hypot(maxX-minX,maxY-minY);
   W.centroid[f.id]=[(minX+maxX)/2,(minY+maxY)/2];
-  return W.bboxPx[f.id]={minX,minY,maxX,maxY,diag,dot:diag<16};
+  return W.bboxPx[f.id]={minX,minY,maxX,maxY,diag,dot:diag<12 || !!(f.properties&&f.properties.synthetic)};
 }
 
 function worldRender(){
@@ -862,10 +954,22 @@ function worldXY(e){
 }
 function worldDown(e){
   if(!W.geo) return;
+  e.preventDefault();
+  try{ W.cvs.setPointerCapture(e.pointerId); }catch(err){}
   const [px,py]=worldXY(e);
-  // which unlocked, unscratched country is under the finger?
-  const lng = px/W.w*360-180;
-  const lat = W.latMax - py/W.h*(W.latMax-W.latMin);
+  W.ptrs.set(e.pointerId, [px,py]);
+
+  if(W.ptrs.size===2){
+    // second finger: switch to pinch, abandon any scratch/pan in progress
+    const [a,b]=[...W.ptrs.values()];
+    W.pinch0 = { d:Math.hypot(a[0]-b[0],a[1]-b[1]), k:W.view.k,
+                 cx:(a[0]+b[0])/2, cy:(a[1]+b[1])/2 };
+    W.mode='pinch'; W.active=null;
+    return;
+  }
+
+  // one finger: scratch if it lands on an unlocked country, else pan
+  const [lng,lat]=worldUnproj(px,py);
   for(const iso of W.unlocked){
     if(W.scratched.has(iso)) continue;
     const f=W.byIso[iso], bp=worldPrep(f);
@@ -873,13 +977,12 @@ function worldDown(e){
       ? Math.hypot(px-W.centroid[iso][0], py-W.centroid[iso][1])<16
       : pipFeature(f,lng,lat);
     if(hit){
-      W.active=iso; W.strokes=[];
+      W.mode='scratch'; W.active=iso; W.strokes=[];
       if(!W.samples[iso]) W.samples[iso]=worldSamples(f,bp);
-      e.preventDefault();
-      try{ W.cvs.setPointerCapture(e.pointerId); }catch(err){ /* capture is a nicety, not a need */ }
       return;
     }
   }
+  W.mode='pan'; W.panLast=[px,py];
 }
 function worldSamples(f,bp){
   // interior points to measure scratch coverage
@@ -894,9 +997,28 @@ function worldSamples(f,bp){
   return pts.length?pts:[W.centroid[f.id]];
 }
 function worldMove(e){
-  if(!W.active) return;
+  if(!W.mode) return;
   e.preventDefault();
   const [px,py]=worldXY(e);
+  if(W.ptrs.has(e.pointerId)) W.ptrs.set(e.pointerId,[px,py]);
+
+  if(W.mode==='pinch' && W.ptrs.size>=2){
+    const [a,b]=[...W.ptrs.values()];
+    const d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    worldSetZoom(W.pinch0.k * d/Math.max(20,W.pinch0.d), W.pinch0.cx, W.pinch0.cy);
+    return;
+  }
+  if(W.mode==='pan'){
+    if(W.view.k===1) return;                 // nothing to pan at world view
+    W.view.tx += px-W.panLast[0];
+    W.view.ty += py-W.panLast[1];
+    W.panLast=[px,py];
+    worldClampView();
+    W.samples={}; W.active=null;
+    worldRender();
+    return;
+  }
+  if(!W.active) return;
   W.strokes.push([px,py]);
   // paint the rub, clipped to the country
   const f=W.byIso[W.active], bp=worldPrep(f), x=W.ctx;
@@ -930,7 +1052,26 @@ async function worldComplete(){
   toast(`Revealed: ${W.byIso[iso].properties.name}`);
   worldRender();
 }
-function worldUp(){ W.active=null; }
+function worldUp(e){
+  if(e && W.ptrs.has(e.pointerId)){
+    // double-tap: zoom in toward the tap; deep double-tap resets
+    const [px,py]=worldXY(e);
+    const moved = W.mode==='pan' && W.panLast && Math.hypot(px-W.panLast[0],py-W.panLast[1])>1;
+    const now=Date.now();
+    if(W.mode!=='pinch' && W.strokes.length<3 && !moved){
+      if(now-W.lastTap<320 && Math.hypot(px-W.lastTapXY[0],py-W.lastTapXY[1])<24){
+        worldSetZoom(W.view.k>=5 ? 1 : W.view.k*2, px, py);
+        W.lastTap=0;
+      }else{ W.lastTap=now; W.lastTapXY=[px,py]; }
+    }
+    W.ptrs.delete(e.pointerId);
+  }else{
+    W.ptrs.clear();
+  }
+  if(W.ptrs.size<2) W.pinch0=null;
+  if(W.ptrs.size===0) W.mode=null;
+  W.active=null;
+}
 
 /* ---------- Passport ---------- */
 function paintBook(){
