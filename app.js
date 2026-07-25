@@ -7,7 +7,7 @@ const RANGE_M   = 60;        // metres you must be within to spin
 const COOLDOWN  = 20*60*60*1000; // 20h — so a daily habit never gets blocked by clock drift
 const SPIN_ARC  = 900;       // degrees of rotation to complete a spin
 const BUILDER_PIN = 'lemorne'; // builder mode password — change it here
-const APP_VER = 'v25';
+const APP_VER = 'v26';
 
 /* ---------- Regions you can pre-cache ---------- */
 const REGIONS = [
@@ -34,6 +34,12 @@ const REGIONS = [
 /* Each place gets a deterministic momento derived from its type + name,
    so the same beach always yields the same stamp. Rares are earned. */
 const KINDS = [
+  {cat:'Kids & play', desc:'Playgrounds, theme parks, and places built for children',
+   test:/playground|theme.?park|water.?park|amusement|funfair|petting|\bkids?\b|children|mini.?golf|carousel|trampoline/i,
+   gl:'🎠', com:'Sticker', rare:'Gold Star', line:'Peeled off at the gate.'},
+  {cat:'Adventure & extreme', desc:'Zip lines, climbs, rapids, and other adrenaline spots',
+   test:/adventure|zip.?line|bungee|bungy|skydiv|paraglid|parasail|abseil|via ferrata|climb|kloofing|canyoning|rafting|white.?water|quad bike|go.?kart|karting|shark cage|canopy tour|high ropes|kitesurf|obstacle course/i,
+   gl:'🪂', com:'Carabiner', rare:'Gold Carabiner', line:'Clipped on at the top.'},
   {cat:'Beaches & coast', desc:'Beaches, bays, and lagoons',
    test:/beach|plage|\bbay\b|\bbaie\b|lagoon|coast|island|île|islet|waterfront/i, gl:'🐚', com:'Seashell', rare:'Pearl', line:'Picked from the wrack line.'},
   {cat:'Peaks & koppies', desc:'Mountains, hills, and summits',
@@ -44,6 +50,9 @@ const KINDS = [
    test:/lake|river|dam|gorge|spring|bassin|talao/i, gl:'🪶', com:'River Pebble', rare:'Heron Feather', line:'Found on the bank.'},
   {cat:'Wildlife & camps', desc:'Game reserves, safari camps, hides, and zoos',
    test:/game reserve|safari|wildlife|rest camp|lodge|hide|waterhole|zoo|aquarium|picnic site|\bgate\b|sanctuary/i, gl:'🦁', com:'Enamel Mug', rare:'Carved Lion', line:'Kept from the campfire.'},
+  {cat:'Pet friendly', desc:'Dog parks and places that welcome your pets',
+   test:/dog.?park|dog.?friendly|pet.?friendly|petfriendly|off.?leash|dogs welcome/i,
+   gl:'🐾', com:'Paw Print', rare:'Golden Bone', line:'Pressed into the sand.'},
   {cat:'Malls & squares', desc:'Shopping centres and public squares',
    test:/mall|shopping|centre|square/i, gl:'🪙', com:'Souvenir Coin', rare:'Gold Coin', line:'Struck on the spot.'},
   {cat:'Parks & gardens', desc:'Parks, gardens, forests, and nature reserves',
@@ -52,6 +61,9 @@ const KINDS = [
    test:/temple|church|mosque|shrine|kovil|worship|cathedral|synagogue/i, gl:'🕯', com:'Candle', rare:'Brass Bell', line:'Left burning at the step.'},
   {cat:'Forts & ruins', desc:'Castles, forts, ruins, and ancient sites',
    test:/fort|ruin|castle|archaeolog|heritage/i, gl:'🏰', com:'Cannonball', rare:"King's Seal", line:'Dug from the ramparts.'},
+  {cat:'Historical markers', desc:'Plaques and markers where something significant happened',
+   test:/plaque|\bmarker\b|commemorat|gedenk|memorial stone|liberation monument/i,
+   gl:'📜', com:'Plaque Rubbing', rare:'Bronze Plaque', line:'Taken in pencil and paper.'},
   {cat:'Museums & monuments', desc:'Museums, galleries, statues, and memorials',
    test:/museum|gallery|monument|memorial|statue|sculpture|artwork|\bhouse\b|homestead|manor|buildings|ghat|depot/i, gl:'🗝', com:'Iron Key', rare:'Golden Key', line:'Lifted from the archive.'},
   {cat:'Markets', desc:'Markets and bazaars',
@@ -1680,7 +1692,13 @@ async function fetchOSM(r){
 (
   nwr["tourism"~"attraction|museum|viewpoint|artwork|gallery|zoo|theme_park|aquarium"]["name"]${bb};
   nwr["historic"]["name"]${bb};
-  nwr["leisure"~"^(park|nature_reserve|garden|stadium)$"]["name"]${bb};
+  nwr["leisure"~"^(park|nature_reserve|garden|stadium|playground|water_park|dog_park)$"]["name"]${bb};
+  nwr["sport"~"climbing|skydiving|paragliding|rafting|karting|canyoning|surfing"]["name"]${bb};
+  nwr["aerialway"="zip_line"]["name"]${bb};
+  nwr["attraction"~"^(bungee_jumping|zip_line|amusement_ride|carousel)$"]["name"]${bb};
+  nwr["tourism"="information"]["information"~"^(board|history)$"]["name"]${bb};
+  nwr["dog"~"^(yes|leashed)$"]["natural"="beach"]["name"]${bb};
+  nwr["dog"~"^(yes|leashed)$"]["tourism"]["name"]${bb};
   nwr["amenity"~"^(place_of_worship|theatre|marketplace|fountain|arts_centre)$"]["name"]${bb};
   nwr["natural"~"^(peak|waterfall|beach|spring)$"]["name"]${bb};
   nwr["man_made"~"^(lighthouse|obelisk|observatory)$"]["name"]${bb};
@@ -1715,8 +1733,15 @@ out center 700;`;
     const hasContext = !!(t.wikipedia || t.wikidata || t.image || t.wikimedia_commons
       || t.description || t['description:en'] || t.heritage);
     if(lowSignal && !hasContext && !t.tourism && !t.historic) return null;
-    const cats = [t.tourism,t.historic,t.leisure,t.amenity,t.natural,t.man_made]
-      .filter(Boolean);
+    const cats = [t.tourism,t.historic,t.leisure,t.amenity,t.natural,t.man_made,
+                  t.sport,t.attraction,t.memorial,t.information].filter(Boolean);
+    // Explicit markers so tag data routes to the right category.
+    // Only dedicated pet places become Pet friendly. Anywhere else that
+    // welcomes dogs keeps its own category and notes it in the blurb.
+    if(t.leisure==='dog_park') cats.push('dog_park');
+    if(['plaque','stone','stele'].includes(t.memorial)
+       || ['board','history'].includes(t.information)) cats.push('plaque');
+    if(t.aerialway==='zip_line' || t.attraction==='bungee_jumping') cats.push('adventure');
     return {
       id:'osm-'+el.type+'-'+el.id,
       name, lat, lng,
@@ -1734,8 +1759,13 @@ out center 700;`;
 
 /* A human-readable one-liner from raw OSM tags, for places with no prose. */
 function osmBlurb(t){
+  const dogs = (t.dog==='yes'||t.dog==='leashed') ? ' · Dogs welcome' : '';
   const given = t.description || t['description:en'];
-  if(given) return given;
+  if(given) return given + dogs;
+  const base = osmBlurbBase(t);
+  return base ? base + dogs : dogs.replace(' · ','');
+}
+function osmBlurbBase(t){
   if(t.amenity==='place_of_worship'){
     const rel = {christian:'church', muslim:'mosque', hindu:'temple',
                  jewish:'synagogue', buddhist:'temple', sikh:'gurdwara'}[t.religion] || 'place of worship';
@@ -1743,6 +1773,13 @@ function osmBlurb(t){
     const s = (den ? den+' ' : '') + rel;
     return s.charAt(0).toUpperCase()+s.slice(1);
   }
+  if(t.leisure==='dog_park') return 'Dog park';
+  if(t.leisure==='playground') return 'Playground';
+  if(t.leisure==='water_park') return 'Water park';
+  if(['plaque','stone','stele'].includes(t.memorial)) return 'Commemorative plaque';
+  if(['board','history'].includes(t.information)) return 'History board';
+  if(t.sport) return t.sport.charAt(0).toUpperCase()+t.sport.slice(1).replace(/_/g,' ')+' spot';
+  if(t.aerialway==='zip_line') return 'Zip line';
   const label = {viewpoint:'Scenic viewpoint', artwork:'Public artwork', museum:'Museum',
     gallery:'Art gallery', attraction:'Local attraction', zoo:'Zoo', theme_park:'Theme park',
     aquarium:'Aquarium', fountain:'Fountain', marketplace:'Market', arts_centre:'Arts centre',
@@ -2047,6 +2084,8 @@ function kindKeyword(k){
     'Places of worship':'temple','Forts & ruins':'fort','Museums & monuments':'monument',
     'Markets':'market','Casinos & theatres':'theatre','Stadiums & circuits':'stadium',
     'Malls & squares':'mall','Lighthouses & lookouts':'lighthouse','Bridges & towers':'bridge',
+    'Kids & play':'playground','Adventure & extreme':'adventure','Pet friendly':'dog_park',
+    'Historical markers':'plaque',
     'Everything else':''};
   return m[k.cat] ?? '';
 }
