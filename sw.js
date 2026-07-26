@@ -1,6 +1,6 @@
 /* Wayfarer service worker — offline app shell + map tile cache */
 
-const SHELL = 'wf-shell-v25';
+const SHELL = 'wf-shell-v28';
 const TILES = 'wf-tiles-v2';
 
 const CORE = [

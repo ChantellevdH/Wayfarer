@@ -5,9 +5,8 @@
 
 const RANGE_M   = 60;        // metres you must be within to spin
 const COOLDOWN  = 20*60*60*1000; // 20h — so a daily habit never gets blocked by clock drift
-const SPIN_ARC  = 900;       // degrees of rotation to complete a spin
 const BUILDER_PIN = 'lemorne'; // builder mode password — change it here
-const APP_VER = 'v26';
+const APP_VER = 'v28';
 
 /* ---------- Regions you can pre-cache ---------- */
 const REGIONS = [
@@ -25,7 +24,7 @@ const REGIONS = [
   {id:'kampen', name:'Kampen & Zwolle (NL)',  icon:'🌷', bbox:[52.40,5.70,52.70,6.20], z:[10,11,12,13,14]},
   {id:'randstad', name:'Randstad (Netherlands)', icon:'🚲', bbox:[51.80,3.90,52.50,5.20], z:[9,10,11,12,13]},
   {id:'fw',   name:'Fort Worth (TX)',       icon:'🤠', bbox:[32.55,-97.75,32.95,-97.15], z:[10,11,12,13,14]},
-  {id:'dfw',  name:'Dallas–Fort Worth (TX)', icon:'🐂', bbox:[32.55,-97.55,33.10,-96.45], z:[9,10,11,12,13]},
+  {id:'dfw',  name:'Dallas–Fort Worth (TX)', icon:'🐂', bbox:[32.55,-97.55,33.15,-96.45], z:[9,10,11,12,13]},
   {id:'houston', name:'Houston (TX)',      icon:'🚀', bbox:[29.50,-95.75,30.10,-95.00], z:[9,10,11,12,13,14]},
   {id:'austin', name:'Austin (TX)',        icon:'🎸', bbox:[30.10,-98.05,30.55,-97.55], z:[10,11,12,13,14]},
 ];
@@ -59,6 +58,9 @@ const KINDS = [
    test:/garden|park|botanic|reserve|forest/i, gl:'🌿', com:'Pressed Leaf', rare:'Rare Orchid', line:'Flattened between pages.'},
   {cat:'Places of worship', desc:'Churches, temples, mosques, and shrines',
    test:/temple|church|mosque|shrine|kovil|worship|cathedral|synagogue/i, gl:'🕯', com:'Candle', rare:'Brass Bell', line:'Left burning at the step.'},
+  {cat:'Dark tourism', desc:'Caves, catacombs, ghost towns, and other eerie places',
+   test:/haunted|ghost|spook|witch|dungeon|catacomb|crypt|ossuary|mausoleum|\btomb\b|cemeter|graveyard|grave_yard|begraafplaats|kerkhof|\bcaves?\b|cavern|grotto|mineshaft|\bmines?\b|shipwreck|\bwrecks?\b|abandoned|derelict|megalith|dolmen|menhir|standing.stone|gallows|plague|paranormal|urbex|sanatorium|sanitarium|macabre|\bskull\b|catacomben/i,
+   gl:'💀', com:'Black Feather', rare:'Skeleton Key', line:'Found where the light does not reach.'},
   {cat:'Forts & ruins', desc:'Castles, forts, ruins, and ancient sites',
    test:/fort|ruin|castle|archaeolog|heritage/i, gl:'🏰', com:'Cannonball', rare:"King's Seal", line:'Dug from the ramparts.'},
   {cat:'Historical markers', desc:'Plaques and markers where something significant happened',
@@ -80,12 +82,29 @@ const KINDS = [
    test:/.*/, gl:'🧭', com:'Compass', rare:'Treasure Map', line:'Marked on the map.'},
 ];
 
+/* Sites of atrocity, war graves, and human tragedy are never given the
+   skull. They keep the neutral treatment of a monument or a marker. */
+const SENSITIVE = /genocide|holocaust|shoah|concentration camp|extermination|massacre|mass grave|killing field|atrocity|slave |slavery|apartheid|internment|gulag|war (grave|cemeter|memorial)|military cemeter|commonwealth war|american cemetery|national cemetery|memorial cemetery|wargrave|auschwitz|birkenau|dachau|buchenwald|westerbork|sobibor|treblinka|belsen|robben island|sharpeville|marikana|hector pieterson|ground zero|9\/11/i;
+
 function kindFor(name, cats){
   // An explicit choice (builder-set) outranks any keyword in the name.
-  const fx = (cats||[]).find(c=>String(c).startsWith('cat:'));
-  if(fx){ const k = KINDS.find(k=>k.cat===fx.slice(4)); if(k) return k; }
   const hay = (name+' '+(cats||[]).join(' '));
-  return KINDS.find(k=>k.test.test(hay)) || KINDS[KINDS.length-1];
+  const sensitive = SENSITIVE.test(hay);
+  // Sites of atrocity are confined to the sober categories. Never a skull,
+  // and never an Enamel Mug or a Seashell either: only a monument, a marker,
+  // or a place of worship, whichever fits.
+  const SOBER = ['Places of worship','Historical markers','Museums & monuments'];
+  const fx = (cats||[]).find(c=>String(c).startsWith('cat:'));
+  if(fx){
+    const k = KINDS.find(k=>k.cat===fx.slice(4));
+    if(k && (!sensitive || SOBER.includes(k.cat))) return k;
+  }
+  if(sensitive){
+    for(const k of KINDS) if(SOBER.includes(k.cat) && k.test.test(hay)) return k;
+    return KINDS.find(k=>k.cat==='Museums & monuments');
+  }
+  for(const k of KINDS) if(k.test.test(hay)) return k;
+  return KINDS[KINDS.length-1];
 }
 
 /* ---------- Seed places ----------
@@ -229,7 +248,18 @@ cpt:[
  ['seed-cpt-11','Company Gardens',-33.9281,18.4172,'The old VOC vegetable garden in the city.'],
  ['seed-cpt-12','Castle of Good Hope',-33.9256,18.4269,'The oldest surviving colonial building in SA.'],
 ],
+west_rand:[
+ ['seed-wr-1','Sterkfontein Caves',-26.0156,27.7336,'Limestone chambers in the Cradle of Humankind, where Mrs Ples was found.','cat:Dark tourism'],
+ ['seed-wr-2','Wonder Cave, Kromdraai',-25.9833,27.7500,'A single vast chamber of dripstone, reached by lift down an old mine shaft.','cat:Dark tourism'],
+],
+east_rand:[
+ ['seed-er-1','Kempton Park Hospital',-26.1000,28.2333,'Vast derelict hospital, abandoned mid-shift in 1996. Best seen from the perimeter road.','cat:Dark tourism'],
+],
+dfw:[
+ ['seed-dfw-1','Old Alton Bridge (Goatman Bridge)',33.1044,-97.0631,'Iron truss bridge near Denton with the most-told ghost story in North Texas.','cat:Dark tourism'],
+],
 jhb:[
+ ['seed-jhb-0','Gold Reef City Mine Shaft',-26.2367,28.0122,'Cage ride down a real Witwatersrand gold shaft, 220 metres under the city.','cat:Dark tourism'],
  ['seed-jhb-1','Constitution Hill',-26.1908,28.0428,'Former prison, now the Constitutional Court.'],
  ['seed-jhb-2','Apartheid Museum',-26.2378,28.0086,'Museum on the rise and fall of apartheid.'],
  ['seed-jhb-3','Maboneng Precinct',-26.2044,28.0603,'Regenerated quarter east of the CBD.','square'],
@@ -421,18 +451,15 @@ async function boot(){
       <div class="grab"></div>
       <div class="kicker">Field manual</div>
       <h2>Collect the places you have been.</h2>
-      <div class="note" style="margin-top:16px">
-        <b>1. Get close.</b> Walk within ${RANGE_M} metres of a place.<br><br>
-        <b>2. Spin the compass.</b> Drag the brass bezel round until it seats. It presses a momento into your passport.<br><br>
-        <b>3. Come back.</b> Return another day, file a dispatch describing what the place looks like right then, and it earns you the rare momento.
-      </div>
-      <div class="note">
-        Wayfarer works with no signal. Cache a region under <b>Sync</b> while you have data, and everything keeps working in the field.
-      </div>
+      ${howToBody()}
       <button class="btn" id="ob">Allow location &amp; begin</button>
     `);
-    $('#ob').onclick = async()=>{
+    // Capture the node first: after an await, the event's currentTarget is
+    // gone, and touching it would throw before location ever starts.
+    const obBtn = $('#ob');
+    obBtn.onclick = async()=>{
       await DB.put('meta',{k:'onboarded',v:Date.now()});
+      obBtn.id = '';
       shut();
       watchMe();
     };
@@ -1094,7 +1121,7 @@ function paintBook(){
     $('#book-sub').textContent='No entries';
     body.innerHTML = `<div class="blank"><em>❑</em>
       <h3>Nothing collected yet</h3>
-      <p>Walk within ${RANGE_M} metres of a place on the map, then spin the compass to press your first stamp.</p></div>`;
+      <p>Walk within ${RANGE_M} metres of a place on the map, then trace the mark to press your first stamp.</p></div>`;
     return;
   }
 
@@ -1178,11 +1205,11 @@ function openPlace(p){
                 Come back and file a dispatch, describing what this place looks like right then, to earn the rare momento.</div>
               <button class="btn ghost" onclick="shut()">Close</button>`;
   }else if(mine.length===0){
-    action = `<button class="btn" onclick="spinUp('${p.id}',false)">Spin the compass</button>`;
+    action = `<button class="btn" onclick="spinUp('${p.id}',false)">Press the stamp</button>`;
   }else{
     action = `<div class="note">You have been here before. File a dispatch with this spin and it earns the rare <b>${k.rare}</b>.</div>
-              <button class="btn seal" onclick="spinUp('${p.id}',true)">Spin &amp; file dispatch</button>
-              <button class="btn ghost" onclick="spinUp('${p.id}',false)">Spin only</button>`;
+              <button class="btn seal" onclick="spinUp('${p.id}',true)">Press stamp &amp; file dispatch</button>
+              <button class="btn ghost" onclick="spinUp('${p.id}',false)">Press only</button>`;
   }
 
   card(`
@@ -1326,90 +1353,199 @@ async function tryCommonsImg(p){
 }
 function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 
+/* ---------- Marks: trace to press the stamp ----------
+   Every stamp is pressed by tracing a mark with one finger. A first visit
+   draws a simple mark; a dispatch that earns a rare draws an intricate one,
+   so the harder thing to do looks like the harder thing to do. */
+
+function mkLine(vs, close){
+  const list = close ? vs.concat([vs[0]]) : vs;
+  const out = [];
+  for(let i=0;i<list.length-1;i++){
+    const [x1,y1]=list[i], [x2,y2]=list[i+1];
+    const n = Math.max(2, Math.round(Math.hypot(x2-x1,y2-y1)/0.02));
+    for(let j=0;j<n;j++) out.push([x1+(x2-x1)*j/n, y1+(y2-y1)*j/n]);
+  }
+  out.push(list[list.length-1]);
+  return out;
+}
+function mkParam(fn, steps){
+  const o=[]; for(let i=0;i<=steps;i++) o.push(fn(i/steps)); return o;
+}
+function polyAt(cx,cy,r,n,rot){
+  const v=[]; for(let i=0;i<n;i++){ const a=rot+i*2*Math.PI/n; v.push([cx+r*Math.cos(a), cy+r*Math.sin(a)]); }
+  return v;
+}
+/* Resample a dense path into evenly spaced waypoints. */
+function evenly(path, n){
+  let len=0; const seg=[];
+  for(let i=0;i<path.length-1;i++){
+    const d=Math.hypot(path[i+1][0]-path[i][0], path[i+1][1]-path[i][1]);
+    seg.push(d); len+=d;
+  }
+  const out=[path[0]]; let target=len/(n-1), acc=0, want=target;
+  for(let i=0;i<seg.length;i++){
+    while(acc+seg[i] >= want && out.length<n-1){
+      const t=(want-acc)/seg[i];
+      out.push([path[i][0]+(path[i+1][0]-path[i][0])*t,
+                path[i][1]+(path[i+1][1]-path[i][1])*t]);
+      want+=target;
+    }
+    acc+=seg[i];
+  }
+  out.push(path[path.length-1]);
+  return out;
+}
+
+const MARKS = {
+  simple: [
+    {name:'triangle', path: mkLine(polyAt(.5,.54,.42,3,-Math.PI/2), true)},
+    {name:'square',   path: mkLine(polyAt(.5,.5,.42,4,-Math.PI/4), true)},
+    {name:'diamond',  path: mkLine(polyAt(.5,.5,.44,4,-Math.PI/2), true)},
+    {name:'circle',   path: mkParam(t=>[.5+.42*Math.cos(-Math.PI/2+t*2*Math.PI), .5+.42*Math.sin(-Math.PI/2+t*2*Math.PI)], 80)},
+    {name:'zigzag',   path: mkLine([[.08,.30],[.31,.70],[.5,.30],[.69,.70],[.92,.30]], false)},
+    {name:'chevron',  path: mkLine([[.10,.68],[.5,.22],[.90,.68]], false)},
+    {name:'wave',     path: mkParam(t=>[.08+t*.84, .5+.26*Math.sin(t*4*Math.PI)], 90)},
+    {name:'flag',     path: mkLine([[.24,.88],[.24,.14],[.76,.30],[.24,.46]], false)},
+  ],
+  intricate: [
+    {name:'star',     path: mkLine((()=>{ const v=polyAt(.5,.5,.45,5,-Math.PI/2), o=[]; for(let i=0;i<5;i++) o.push(v[(i*2)%5]); return o; })(), true)},
+    {name:'spiral',   path: mkParam(t=>{ const a=t*4.4*Math.PI, r=.05+t*.40; return [.5+r*Math.cos(a), .5+r*Math.sin(a)]; }, 150)},
+    {name:'infinity', path: mkParam(t=>{ const u=t*2*Math.PI, d=1+Math.sin(u)*Math.sin(u);
+                        return [.5+.44*Math.cos(u)/d, .5+.40*Math.sin(u)*Math.cos(u)/d]; }, 120)},
+    {name:'hourglass',path: mkLine([[.14,.16],[.86,.16],[.14,.84],[.86,.84]], true)},
+    {name:'compass rose', path: mkLine((()=>{ const o=[]; for(let i=0;i<8;i++){
+                        const a=-Math.PI/2+i*Math.PI/4, r=(i%2?.18:.46);
+                        o.push([.5+r*Math.cos(a), .5+r*Math.sin(a)]); } return o; })(), true)},
+    {name:'crescent', path: mkParam(t=>{ if(t<.5){ const a=-Math.PI/2+(t*2)*Math.PI*1.5;
+                        return [.46+.40*Math.cos(a), .5+.42*Math.sin(a)]; }
+                        const a=Math.PI*0.72-((t-.5)*2)*Math.PI*1.44;
+                        return [.30+.36*Math.cos(a), .5+.40*Math.sin(a)]; }, 120)},
+    {name:'knot',     path: mkParam(t=>{ const u=t*2*Math.PI;
+                        return [.5+.40*Math.sin(2*u)*Math.cos(u)/1.1, .5+.40*Math.sin(2*u)*Math.sin(u)/1.1]; }, 160)},
+  ],
+};
+
 /* ---------- The spin ---------- */
 function spinUp(poiId, wantRare){
   const p = S.pois.find(x=>x.id===poiId);
   if(!p) return;
   const k = kindFor(p.name,p.cats);
+  const set  = wantRare ? MARKS.intricate : MARKS.simple;
+  const mark = set[Math.floor(Math.random()*set.length)];
+  S.mark = mark;
 
   card(`
     <div class="grab"></div>
     <div class="kicker">${p.region||''}</div>
     <h2>${esc(p.name)}</h2>
-    <div class="dial-wrap" id="dial">
-      <div class="dial-ring"></div>
-      <div class="notches" id="notches"></div>
-      <svg class="dial-prog" viewBox="0 0 236 236">
-        <circle cx="118" cy="118" r="110" id="arc"
-          stroke-dasharray="691" stroke-dashoffset="691"></circle>
-      </svg>
-      <div class="dial-face">
-        <div class="needle" id="needle">🧭</div>
-        <div class="lbl" id="dlbl">Drag the bezel<br>round and round</div>
-      </div>
+    <div class="trace-wrap">
+      <canvas id="trace"></canvas>
     </div>
+    <div class="trace-lbl" id="tlbl">Trace the <b>${mark.name}</b> in one stroke</div>
     <button class="btn ghost" onclick="shut()">Cancel</button>
   `);
 
-  // engrave notches
-  const nn = $('#notches');
-  for(let i=0;i<36;i++){
-    const d=document.createElement('div');
-    d.className = 'notch' + (i%9===0?' card-pt':'');
-    d.style.transform = `translateX(-50%) rotate(${i*10}deg)`;
-    nn.appendChild(d);
-  }
+  const cvs = $('#trace');
+  const box = cvs.parentElement.clientWidth;
+  const size = Math.max(220, Math.min(320, box));
+  const dpr = Math.min(2, window.devicePixelRatio||1);
+  cvs.style.width = size+'px'; cvs.style.height = size+'px';
+  cvs.width = size*dpr; cvs.height = size*dpr;
+  const x = cvs.getContext('2d');
+  x.setTransform(dpr,0,0,dpr,0,0);
 
-  const dial=$('#dial'), arc=$('#arc'), needle=$('#needle'), lbl=$('#dlbl');
-  let turned=0, last=null, done=false;
-  S.spinning=true;
+  const PAD = 26, SPAN = size - PAD*2;
+  const P = mark.path.map(([px,py])=>[PAD+px*SPAN, PAD+py*SPAN]);
+  const W = evenly(P, 30);
+  const HIT = Math.max(26, size*0.11);
 
-  const angle = (e)=>{
-    const r  = dial.getBoundingClientRect();
-    const cx = r.left + r.width/2, cy = r.top + r.height/2;
-    const t  = e.touches ? e.touches[0] : e;
-    return Math.atan2(t.clientY-cy, t.clientX-cx) * 180/Math.PI;
-  };
+  let idx = 0, active = false, done = false, trail = [];
+  S.spinning = true;
 
-  const move = (e)=>{
+  const draw = ()=>{
+    x.clearRect(0,0,size,size);
+    // ghost path
+    x.lineCap='round'; x.lineJoin='round';
+    x.strokeStyle='#E3E7E4'; x.lineWidth=13;
+    x.beginPath(); P.forEach(([a,b],i)=> i?x.lineTo(a,b):x.moveTo(a,b)); x.stroke();
+    x.strokeStyle='#fff'; x.lineWidth=3; x.setLineDash([2,9]);
+    x.beginPath(); P.forEach(([a,b],i)=> i?x.lineTo(a,b):x.moveTo(a,b)); x.stroke();
+    x.setLineDash([]);
+    // traced portion
+    if(idx>0){
+      x.strokeStyle='#00AA6C'; x.lineWidth=13;
+      x.beginPath();
+      for(let i=0;i<=Math.min(idx,W.length-1);i++){ const [a,b]=W[i]; i?x.lineTo(a,b):x.moveTo(a,b); }
+      if(trail.length){ const [a,b]=trail[trail.length-1]; x.lineTo(a,b); }
+      x.stroke();
+    }
     if(done) return;
+    // the next point to reach
+    const [tx,ty]=W[Math.min(idx,W.length-1)];
+    x.fillStyle = idx===0 ? '#00AA6C' : '#34E0A1';
+    x.beginPath(); x.arc(tx,ty,idx===0?11:8,0,Math.PI*2); x.fill();
+    x.strokeStyle='#fff'; x.lineWidth=3; x.stroke();
+    if(idx===0){
+      x.strokeStyle='rgba(0,170,108,.35)'; x.lineWidth=2;
+      x.beginPath(); x.arc(tx,ty,19,0,Math.PI*2); x.stroke();
+    }
+  };
+  draw();
+
+  const at = e=>{ const r=cvs.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  const near = (a,b,r)=> Math.hypot(a[0]-b[0], a[1]-b[1]) < r;
+
+  cvs.addEventListener('pointerdown', e=>{
+    if(done) return;
+    const pt = at(e);
+    const onCurrent = near(pt, W[Math.min(idx,W.length-1)], HIT*1.5);
+    const onStart   = near(pt, W[0], HIT*1.5);
+    if(!onCurrent && !onStart) return;      // ignore stray taps on the card
     e.preventDefault();
-    const a = angle(e);
-    if(last!==null){
-      let dd = a-last;
-      if(dd>180) dd-=360; if(dd<-180) dd+=360;
-      turned += Math.abs(dd);
+    try{ cvs.setPointerCapture(e.pointerId); }catch(err){}
+    // Touching the start again simply begins the mark afresh.
+    if(onStart && !onCurrent) idx = 0;
+    active = true; trail=[pt];
+    if(idx===0){ idx=1; buzz(6); }
+    const lbl=$('#tlbl');
+    if(lbl) lbl.innerHTML = `Trace the <b>${mark.name}</b> in one stroke`;
+    draw();
+  });
 
-      const pc = Math.min(1, turned/SPIN_ARC);
-      arc.style.strokeDashoffset = 691*(1-pc);
-      needle.style.transform = `rotate(${turned}deg)`;
-
-      if(turned > 90)  lbl.innerHTML = 'Keep turning';
-      if(turned > 450) lbl.innerHTML = 'Almost seated';
-      if(pc>=1){
-        done=true; S.spinning=false;
-        dial.classList.add('done');
-        buzz([14,40,90]);
-        setTimeout(()=> wantRare ? askDispatch(p,k) : award(p,k,false,null), 380);
-      }else if(Math.floor(turned/45) !== Math.floor((turned-Math.abs(dd))/45)){
-        buzz(7); // detent click
+  cvs.addEventListener('pointermove', e=>{
+    if(!active || done) return;
+    e.preventDefault();
+    const pt = at(e);
+    trail.push(pt);
+    // look a little ahead so a fast, confident stroke is not punished
+    for(let j=Math.min(idx+3, W.length-1); j>=idx; j--){
+      if(near(pt, W[j], HIT)){
+        if(j>=idx){ idx = j+1; buzz(5); }
+        break;
       }
     }
-    last=a;
-  };
-  const up = ()=>{ last=null; };
+    if(idx >= W.length){
+      done = true; active = false; S.spinning = false;
+      idx = W.length;
+      draw();
+      buzz([14,40,90]);
+      const lbl=$('#tlbl'); if(lbl) lbl.innerHTML = '<b>Pressed.</b>';
+      setTimeout(()=> wantRare ? askDispatch(p,k) : award(p,k,false,null), 380);
+      return;
+    }
+    draw();
+  });
 
-  dial.addEventListener('touchstart', e=>{last=angle(e)}, {passive:true});
-  dial.addEventListener('touchmove',  move, {passive:false});
-  dial.addEventListener('touchend',   up);
-  dial.addEventListener('mousedown',  e=>{last=angle(e); dial._drag=true});
-  if(S._spinH){
-    window.removeEventListener('mousemove', S._spinH.m);
-    window.removeEventListener('mouseup',   S._spinH.u);
-  }
-  S._spinH = { m: e=>{ if(dial._drag) move(e) }, u: ()=>{dial._drag=false; up()} };
-  window.addEventListener('mousemove', S._spinH.m);
-  window.addEventListener('mouseup',   S._spinH.u);
+  const lift = ()=>{
+    if(done) return;
+    active = false; trail=[];
+    const lbl=$('#tlbl');
+    if(lbl && idx>1) lbl.innerHTML = 'Pick up where you left off';
+    draw();
+  };
+  cvs.addEventListener('pointerup', lift);
+  cvs.addEventListener('pointercancel', lift);
 }
 
 /* ---------- Dispatch (unlocks rare) ---------- */
@@ -1701,7 +1837,10 @@ async function fetchOSM(r){
   nwr["dog"~"^(yes|leashed)$"]["tourism"]["name"]${bb};
   nwr["amenity"~"^(place_of_worship|theatre|marketplace|fountain|arts_centre)$"]["name"]${bb};
   nwr["natural"~"^(peak|waterfall|beach|spring)$"]["name"]${bb};
-  nwr["man_made"~"^(lighthouse|obelisk|observatory)$"]["name"]${bb};
+  nwr["man_made"~"^(lighthouse|obelisk|observatory|mineshaft|adit)$"]["name"]${bb};
+  nwr["natural"="cave_entrance"]["name"]${bb};
+  nwr["amenity"="grave_yard"]["name"]${bb};
+  nwr["landuse"="cemetery"]["name"]${bb};
 );
 out center 700;`;
 
@@ -1729,10 +1868,13 @@ out center 700;`;
     // Quality gate: a generic church/fountain/theatre with no photo, no
     // wiki link, and no description is not a collectible — someone has to
     // have cared about it. Inherently notable tags (tourism, historic) pass.
-    const lowSignal = ['place_of_worship','fountain','marketplace','arts_centre','theatre'].includes(t.amenity);
+    const lowSignal = ['place_of_worship','fountain','marketplace','arts_centre','theatre','grave_yard'].includes(t.amenity)
+      || t.landuse==='cemetery';
     const hasContext = !!(t.wikipedia || t.wikidata || t.image || t.wikimedia_commons
       || t.description || t['description:en'] || t.heritage);
     if(lowSignal && !hasContext && !t.tourism && !t.historic) return null;
+    // A dog-eared suburban graveyard is not a destination.
+    if((t.amenity==='grave_yard'||t.landuse==='cemetery') && !hasContext) return null;
     const cats = [t.tourism,t.historic,t.leisure,t.amenity,t.natural,t.man_made,
                   t.sport,t.attraction,t.memorial,t.information].filter(Boolean);
     // Explicit markers so tag data routes to the right category.
@@ -1742,6 +1884,14 @@ out center 700;`;
     if(['plaque','stone','stele'].includes(t.memorial)
        || ['board','history'].includes(t.information)) cats.push('plaque');
     if(t.aerialway==='zip_line' || t.attraction==='bungee_jumping') cats.push('adventure');
+    if(t.natural==='cave_entrance') cats.push('cave');
+    if(t.historic==='wreck') cats.push('shipwreck');
+    if(t.historic==='tomb') cats.push('tomb');
+    if(t.historic==='standing_stone' || t.megalith_type || t.site_type==='megalith') cats.push('megalith');
+    if(t.man_made==='mineshaft' || t.man_made==='adit' || t.historic==='mine') cats.push('mineshaft');
+    if(t.amenity==='grave_yard' || t.landuse==='cemetery') cats.push('cemetery');
+    if(t.cemetery==='war' || t.military) cats.push('wargrave');
+    if(t.abandoned==='yes' || t.disused==='yes' || t.building==='ruins') cats.push('abandoned');
     return {
       id:'osm-'+el.type+'-'+el.id,
       name, lat, lng,
@@ -1773,6 +1923,12 @@ function osmBlurbBase(t){
     const s = (den ? den+' ' : '') + rel;
     return s.charAt(0).toUpperCase()+s.slice(1);
   }
+  if(t.natural==='cave_entrance') return 'Cave entrance';
+  if(t.historic==='wreck') return 'Shipwreck';
+  if(t.historic==='tomb') return 'Tomb';
+  if(t.historic==='standing_stone' || t.megalith_type) return 'Standing stone';
+  if(t.man_made==='mineshaft' || t.man_made==='adit') return 'Old mine shaft';
+  if(t.amenity==='grave_yard' || t.landuse==='cemetery') return 'Cemetery';
   if(t.leisure==='dog_park') return 'Dog park';
   if(t.leisure==='playground') return 'Playground';
   if(t.leisure==='water_park') return 'Water park';
@@ -1939,6 +2095,31 @@ async function flush(){
   // Kept deliberately, so the offline contract is already wired.
 }
 
+/* ---------- Field manual ---------- */
+function howToBody(){
+  return `
+    <div class="note" style="margin-top:14px">
+      <b>1. Get close.</b> Walk within ${RANGE_M} metres of a place on the map. Its pin swells and the phone taps you when it comes into reach.<br><br>
+      <b>2. Trace the mark.</b> A mark appears. Draw it in one stroke with your finger and it presses a stamp of that place into your passport.<br><br>
+      <b>3. Come back another day.</b> Return after 20 hours, file a dispatch saying what the place looks like right then, and you earn its rare momento.
+    </div>
+    <div class="note">
+      <b>Your passport</b> opens on a black world map. Collect your first stamp in a country and you can scratch that country off to reveal it.
+    </div>
+    <div class="note">
+      <b>No signal needed.</b> Cache a region under <b>Sync</b> while you have data. The map, the places, and every stamp keep working in the field. Tap ❖ on the map to see what the icons mean.
+    </div>`;
+}
+function howTo(){
+  card(`
+    <div class="grab"></div>
+    <div class="kicker">Field manual</div>
+    <h2>How to play</h2>
+    ${howToBody()}
+    <button class="btn ghost" onclick="shut()">Close</button>
+  `);
+}
+
 /* ---------- Legend ---------- */
 function showLegend(){
   card(`
@@ -1955,6 +2136,7 @@ function showLegend(){
         </div>
       </div>`).join('')}
     </div>
+    <button class="btn ghost" onclick="howTo()">New here? How to play</button>
     <button class="btn ghost" onclick="shut()">Close</button>
   `);
 }
@@ -2085,7 +2267,7 @@ function kindKeyword(k){
     'Markets':'market','Casinos & theatres':'theatre','Stadiums & circuits':'stadium',
     'Malls & squares':'mall','Lighthouses & lookouts':'lighthouse','Bridges & towers':'bridge',
     'Kids & play':'playground','Adventure & extreme':'adventure','Pet friendly':'dog_park',
-    'Historical markers':'plaque',
+    'Historical markers':'plaque','Dark tourism':'haunted',
     'Everything else':''};
   return m[k.cat] ?? '';
 }
