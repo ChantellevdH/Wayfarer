@@ -217,6 +217,23 @@ body.placing .near,body.placing .strip{display:none}
 .sr .tick{color:var(--green);font-weight:700;flex:none}
 body.placing .searchwrap{display:none}
 
+/* manual: country / province headings */
+.ctry-head{
+  font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green);padding:20px 2px 2px;
+}
+.prov-head{
+  display:flex;align-items:center;gap:10px;padding:10px 2px 6px;
+}
+.prov-head div{flex:1;min-width:0}
+.prov-head b{display:block;font-size:14px;font-weight:700}
+.prov-head small{font-size:11px;color:var(--grey)}
+.prov-head .linkbtn{padding:7px 12px;font-size:11.5px}
+.cats{
+  background:#fff;border-radius:var(--r);box-shadow:var(--shadow);
+  padding:4px 14px;
+}
+
 /* region download progress */
 .rprog{
   height:5px;border-radius:3px;background:var(--line);
@@ -628,7 +645,7 @@ body.placing .searchwrap{display:none}
     <nav class="nav">
       <button class="on" data-go="v-map"><em>◎</em>Field</button>
       <button data-go="v-book"><em>❑</em>Passport</button>
-      <button data-go="v-sync"><em>⇅</em>Sync</button>
+      <button data-go="v-manual"><em>📖</em>Manual</button>
     </nav>
   </section>
 
@@ -653,26 +670,31 @@ body.placing .searchwrap{display:none}
     <nav class="nav">
       <button data-go="v-map"><em>◎</em>Field</button>
       <button class="on" data-go="v-book"><em>❑</em>Passport</button>
-      <button data-go="v-sync"><em>⇅</em>Sync</button>
+      <button data-go="v-manual"><em>📖</em>Manual</button>
     </nav>
   </section>
 
   <!-- ============ SYNC ============ -->
-  <section class="view" id="v-sync">
+  <section class="view" id="v-manual">
     <div class="sheet">
       <div class="sheet-head">
-        <h1>Sync</h1>
-        <p>Cache regions before you fly</p>
+        <h1>Field manual</h1>
+        <p>How it works, what you can collect, and maps for offline play</p>
       </div>
+
+      <div class="grp">How to play</div>
+      <div id="how-inline"></div>
+
+      <div class="grp">What you can collect</div>
+      <div class="note" style="margin-bottom:10px">Every place belongs to one of these. Walk up to it and trace the mark to collect the common momento; come back another day and file a dispatch to earn the rare one.</div>
+      <div class="cats" id="cats"></div>
+
+      <div class="grp">Maps for offline play</div>
       <div class="note">
-        Wayfarer runs with no signal. Cache a region while you have data, then the map, the places, and every spin work offline. Entries queue and upload when you reconnect. Before a trip, cache all your regions in the same sitting so they share one map dataset.
+        Download an area while you have data and its map and places keep working with no signal. Areas are kept small so they fit on your phone; use <b>Get all</b> to take a whole province in one go.
       </div>
-      <div class="rows">
-        <div class="row"><em>📖</em><div><b>How to play</b><small>The field manual</small></div>
-          <button class="btn" style="width:auto;margin:0;padding:9px 13px" onclick="howTo()">Open</button></div>
-      </div>
-      <div class="grp">Regions</div>
-      <div class="rows" id="regions"></div>
+      <div id="regions"></div>
+
       <div class="grp">Testing cohort</div>
       <div class="rows">
         <div class="row"><em>📤</em><div><b>Share my added places</b><small>Send your POIs to the map builder</small></div>
@@ -682,7 +704,8 @@ body.placing .searchwrap{display:none}
         <div class="row"><em>🛠</em><div><b>Builder mode</b><small id="bmode-t">Locked</small></div>
           <button class="btn" style="width:auto;margin:0;padding:9px 13px" id="bmode-b" onclick="toggleBuilder()">Unlock</button></div>
       </div>
-      <div class="grp">Local store</div>
+
+      <div class="grp">This device</div>
       <div class="rows">
         <div class="row"><em>◉</em><div><b id="s-poi">0 places cached</b><small id="s-net">Checking…</small></div></div>
         <div class="row"><em>⇅</em><div><b id="s-q">0 entries queued</b><small>Uploads when online</small></div></div>
@@ -693,7 +716,7 @@ body.placing .searchwrap{display:none}
     <nav class="nav">
       <button data-go="v-map"><em>◎</em>Field</button>
       <button data-go="v-book"><em>❑</em>Passport</button>
-      <button class="on" data-go="v-sync"><em>⇅</em>Sync</button>
+      <button class="on" data-go="v-manual"><em>📖</em>Manual</button>
     </nav>
   </section>
 

@@ -6,28 +6,64 @@
 const RANGE_M   = 60;        // metres you must be within to spin
 const COOLDOWN  = 20*60*60*1000; // 20h — so a daily habit never gets blocked by clock drift
 const BUILDER_PIN = 'lemorne'; // builder mode password — change it here
-const APP_VER = 'v28';
+const APP_VER = 'v29';
 
 /* ---------- Regions you can pre-cache ---------- */
 const REGIONS = [
-  {id:'mru',  name:'Mauritius',            icon:'⛱',  bbox:[-20.55,57.28,-19.95,57.82], z:[9,10,11,12,13,14]},
-  {id:'kruger',name:'Kruger National Park', icon:'🦁', bbox:[-25.55,30.85,-22.30,32.05], z:[8,9,10,11,12]},
-  {id:'jhbn', name:'Johannesburg North',   icon:'⛩',  bbox:[-26.13,27.95,-25.94,28.13], z:[10,11,12,13,14]},
-  {id:'jhb',  name:'Johannesburg',         icon:'◍',  bbox:[-26.35,27.78,-26.00,28.20], z:[10,11,12,13,14]},
-  {id:'east_rand', name:'East Rand',       icon:'✈',  bbox:[-26.40,28.10,-26.05,28.50], z:[10,11,12,13,14]},
-  {id:'west_rand', name:'West Rand',       icon:'⛏',  bbox:[-26.25,27.60,-25.95,27.95], z:[10,11,12,13,14]},
-  {id:'centurion', name:'Centurion & Pretoria West', icon:'🏏', bbox:[-25.95,28.00,-25.70,28.20], z:[10,11,12,13,14]},
-  {id:'pta',  name:'Pretoria East',        icon:'🌳', bbox:[-25.92,28.15,-25.72,28.35], z:[10,11,12,13,14]},
-  {id:'cpt',  name:'Cape Town',            icon:'⛰',  bbox:[-34.10,18.30,-33.75,18.75], z:[10,11,12,13,14]},
-  {id:'normandy', name:'Normandy (France)',  icon:'⚓', bbox:[48.30,-1.95,49.95,1.80], z:[8,9,10,11,12]},
-  {id:'dday',   name:'Normandy: D-Day Coast', icon:'🎖', bbox:[49.05,-1.45,49.70,-0.15], z:[9,10,11,12,13]},
-  {id:'kampen', name:'Kampen & Zwolle (NL)',  icon:'🌷', bbox:[52.40,5.70,52.70,6.20], z:[10,11,12,13,14]},
-  {id:'randstad', name:'Randstad (Netherlands)', icon:'🚲', bbox:[51.80,3.90,52.50,5.20], z:[9,10,11,12,13]},
-  {id:'fw',   name:'Fort Worth (TX)',       icon:'🤠', bbox:[32.55,-97.75,32.95,-97.15], z:[10,11,12,13,14]},
-  {id:'dfw',  name:'Dallas–Fort Worth (TX)', icon:'🐂', bbox:[32.55,-97.55,33.15,-96.45], z:[9,10,11,12,13]},
-  {id:'houston', name:'Houston (TX)',      icon:'🚀', bbox:[29.50,-95.75,30.10,-95.00], z:[9,10,11,12,13,14]},
-  {id:'austin', name:'Austin (TX)',        icon:'🎸', bbox:[30.10,-98.05,30.55,-97.55], z:[10,11,12,13,14]},
+  // South Africa
+  {id:'jhbn', name:'Johannesburg North', country:'South Africa', admin:'Gauteng', icon:'⛩',
+   bbox:[-26.13,27.95,-25.95,28.13], z:[10,11,12,13,14]},
+  {id:'jhb',  name:'Johannesburg Central & South', country:'South Africa', admin:'Gauteng', icon:'◍',
+   bbox:[-26.35,27.78,-26.13,28.20], z:[10,11,12,13,14]},
+  {id:'east_rand', name:'East Rand', country:'South Africa', admin:'Gauteng', icon:'✈',
+   bbox:[-26.40,28.20,-26.05,28.50], z:[10,11,12,13,14]},
+  {id:'west_rand', name:'West Rand & the Cradle', country:'South Africa', admin:'Gauteng', icon:'⛏',
+   bbox:[-26.25,27.55,-25.95,27.78], z:[10,11,12,13,14]},
+  {id:'centurion', name:'Centurion & Pretoria West', country:'South Africa', admin:'Gauteng', icon:'🏏',
+   bbox:[-25.95,28.00,-25.70,28.20], z:[10,11,12,13,14]},
+  {id:'pta',  name:'Pretoria East', country:'South Africa', admin:'Gauteng', icon:'🌳',
+   bbox:[-25.92,28.20,-25.72,28.40], z:[10,11,12,13,14]},
+  {id:'kruger', name:'Kruger National Park', country:'South Africa', admin:'Mpumalanga & Limpopo', icon:'🦁',
+   bbox:[-25.55,30.85,-22.30,32.05], z:[8,9,10,11,12]},
+  {id:'cpt',  name:'Cape Town', country:'South Africa', admin:'Western Cape', icon:'⛰',
+   bbox:[-34.40,18.28,-33.75,18.75], z:[10,11,12,13,14]},
+  // Mauritius
+  {id:'mru',  name:'Mauritius', country:'Mauritius', admin:'Mauritius', icon:'⛱',
+   bbox:[-20.55,57.28,-19.95,57.82], z:[9,10,11,12,13,14]},
+  // France
+  {id:'normandy', name:'Normandy (whole region)', country:'France', admin:'Normandy', icon:'⚓',
+   bbox:[48.30,-1.95,49.95,1.80], z:[8,9,10,11,12]},
+  {id:'dday', name:'D-Day Coast (detailed)', country:'France', admin:'Normandy', icon:'🎖',
+   bbox:[49.05,-1.45,49.70,-0.15], z:[9,10,11,12,13]},
+  // Netherlands
+  {id:'kampen', name:'Kampen & Zwolle', country:'Netherlands', admin:'Overijssel', icon:'🌷',
+   bbox:[52.40,5.70,52.70,6.20], z:[10,11,12,13,14]},
+  {id:'randstad', name:'Randstad', country:'Netherlands', admin:'Noord & Zuid Holland', icon:'🚲',
+   bbox:[51.80,3.90,52.50,5.20], z:[9,10,11,12,13]},
+  // United States
+  {id:'fw',   name:'Fort Worth', country:'United States', admin:'Texas', icon:'🤠',
+   bbox:[32.55,-97.75,32.95,-97.15], z:[10,11,12,13,14]},
+  {id:'dfw',  name:'Dallas', country:'United States', admin:'Texas', icon:'🐂',
+   bbox:[32.55,-97.15,33.15,-96.45], z:[9,10,11,12,13]},
+  {id:'houston', name:'Houston', country:'United States', admin:'Texas', icon:'🚀',
+   bbox:[29.50,-95.75,30.10,-95.00], z:[9,10,11,12,13,14]},
+  {id:'austin', name:'Austin', country:'United States', admin:'Texas', icon:'🎸',
+   bbox:[30.10,-98.05,30.55,-97.55], z:[10,11,12,13,14]},
 ];
+
+/* Which download area is a point in? Where areas overlap by design (a wide
+   region plus a detailed sub-region), the smaller, more specific one wins. */
+function regionFor(lat,lng){
+  const hits = REGIONS.filter(r=> lat>=r.bbox[0]&&lat<=r.bbox[2]&&lng>=r.bbox[1]&&lng<=r.bbox[3]);
+  if(!hits.length) return null;
+  const area = r=> (r.bbox[2]-r.bbox[0])*(r.bbox[3]-r.bbox[1]);
+  return hits.reduce((a,b)=> area(b)<area(a)?b:a);
+}
+/* Province or state, used for grouping the passport. */
+function adminFor(p){
+  const r = regionFor(p.lat, p.lng);
+  return r ? r.admin : (p.region || 'Elsewhere');
+}
 
 /* ---------- Momento vocabulary ---------- */
 /* Each place gets a deterministic momento derived from its type + name,
@@ -438,6 +474,8 @@ async function boot(){
 
   bindNav();
   const vr=document.getElementById('ver'); if(vr) vr.textContent = 'Wayfarer '+APP_VER;
+  { const hw=document.getElementById('how-inline'); if(hw) hw.innerHTML = howToBody(); }
+  { const ct=document.getElementById('cats');       if(ct) ct.innerHTML = catRows(); }
   updateBuilderRow();
   drawRegions();
   paint();
@@ -1128,11 +1166,11 @@ function paintBook(){
   const places = new Set(S.stamps.map(s=>s.poi)).size;
   $('#book-sub').textContent = `${places} place${places===1?'':'s'} · ${S.stamps.length} stamp${S.stamps.length===1?'':'s'}`;
 
-  // group by region label
+  // Group by province or state: "Gauteng", not six arbitrary map boxes.
   const grp={};
   S.stamps.forEach(s=>{
     const p = S.pois.find(x=>x.id===s.poi);
-    const g = (p && p.region) || 'Elsewhere';
+    const g = p ? adminFor(p) : 'Elsewhere';
     (grp[g] = grp[g] || []).push(s);
   });
 
@@ -1640,28 +1678,54 @@ function award(p,k,viaDispatch,disp){
 }
 
 /* ---------- Region caching ---------- */
+function regionRow(r){
+  const c  = S.cached[r.id];
+  const st = S.prog[r.id];
+  const busy = st && ['queued','places','tiles'].includes(st.phase);
+  const inR = S.pois.filter(p=> p.lat>=r.bbox[0]&&p.lat<=r.bbox[2]&&p.lng>=r.bbox[1]&&p.lng<=r.bbox[3]).length;
+  let sub;
+  if(busy) sub = progText(r.id);
+  else if(st && st.phase==='done' && st.note) sub = `${inR} places · ${st.note}`;
+  else if(c) sub = `${inR} places · offline since ${fmtDate(c.ts)}`;
+  else sub = inR ? `${inR} places · tap to browse` : 'Not downloaded';
+  return `<div class="row" data-r="${r.id}" onclick="regionPlaces('${r.id}')" style="cursor:pointer">
+    <em>${r.icon}</em>
+    <div>
+      <b>${r.name}</b>
+      <small>${sub}</small>
+      ${busy?`<div class="rprog ${st.phase==='places'?'pulse':''}"><i style="width:${st.phase==='places'?38:st.pct}%"></i></div>`:''}
+    </div>
+    <button class="btn" style="width:auto;margin:0;padding:9px 13px" ${busy?'disabled':''}
+      onclick="event.stopPropagation();queueRegion('${r.id}')">${busy?'…':(c?'Refresh':'Get')}</button>
+  </div>`;
+}
+
 function drawRegions(){
-  $('#regions').innerHTML = REGIONS.map(r=>{
-    const c  = S.cached[r.id];
-    const st = S.prog[r.id];
-    const busy = st && ['queued','places','tiles'].includes(st.phase);
-    const inR = S.pois.filter(p=> p.lat>=r.bbox[0]&&p.lat<=r.bbox[2]&&p.lng>=r.bbox[1]&&p.lng<=r.bbox[3]).length;
-    let sub;
-    if(busy) sub = progText(r.id);
-    else if(st && st.phase==='done' && st.note) sub = `${inR} places · ${st.note}`;
-    else if(c) sub = `${inR} places · cached ${fmtDate(c.ts)} · tap to browse`;
-    else sub = inR ? `${inR} places · not cached — tap to browse` : 'Not cached';
-    return `<div class="row" data-r="${r.id}" onclick="regionPlaces('${r.id}')" style="cursor:pointer">
-      <em>${r.icon}</em>
-      <div>
-        <b>${r.name}</b>
-        <small>${sub}</small>
-        ${busy?`<div class="rprog ${st.phase==='places'?'pulse':''}"><i style="width:${st.phase==='places'?38:st.pct}%"></i></div>`:''}
-      </div>
-      <button class="btn" style="width:auto;margin:0;padding:9px 13px" ${busy?'disabled':''}
-        onclick="event.stopPropagation();queueRegion('${r.id}')">${busy?'…':(c?'Refresh':'Cache')}</button>
-    </div>`;
+  const host = $('#regions');
+  if(!host) return;
+  // country → province → areas
+  const tree = {};
+  REGIONS.forEach(r=>{
+    (tree[r.country] = tree[r.country] || {});
+    (tree[r.country][r.admin] = tree[r.country][r.admin] || []).push(r);
+  });
+  host.innerHTML = Object.entries(tree).map(([country, provs])=>{
+    const inner = Object.entries(provs).map(([prov, list])=>{
+      const done = list.filter(r=>S.cached[r.id]).length;
+      const ids  = list.map(r=>r.id).join(',');
+      return `<div class="prov-head">
+          <div><b>${prov}</b><small>${done} of ${list.length} offline</small></div>
+          <button class="linkbtn" onclick="queueMany('${ids}')">${done===list.length?'Refresh all':'Get all'}</button>
+        </div>
+        <div class="rows">${list.map(regionRow).join('')}</div>`;
+    }).join('');
+    return `<div class="ctry-head">${country}</div>${inner}`;
   }).join('');
+}
+
+/* Queue every area in a province, in listed order. */
+function queueMany(ids){
+  String(ids).split(',').forEach(id=>queueRegion(id));
 }
 
 /* Browse the POIs inside a region, tap one to fly there. */
@@ -2121,6 +2185,65 @@ function howTo(){
 }
 
 /* ---------- Legend ---------- */
+function catRows(){
+  return KINDS.map(k=>`<div class="lg">
+    <em>${k.gl}</em>
+    <div>
+      <b>${k.cat}</b>
+      <small>${k.desc}</small>
+      <small>Collect a <b>${k.com}</b> · return &amp; dispatch for the <b>★ ${k.rare}</b></small>
+    </div>
+  </div>`).join('');
+}
+
+function showLegend(){
+  card(`
+    <div class="grab"></div>
+    <div class="kicker">Legend</div>
+    <h2>What the map icons mean</h2>
+    <div style="margin-top:14px">${catRows()}</div>
+    <button class="btn ghost" onclick="howTo()">New here? How to play</button>
+    <button class="btn ghost" onclick="shut()">Close</button>
+  `);
+}
+
+/* ---------- Field manual ---------- */
+function howToBody(){
+  return `
+    <div class="note" style="margin-top:14px">
+      <b>1. Get close.</b> Walk within ${RANGE_M} metres of a place on the map. Its pin swells and the phone taps you when it comes into reach.<br><br>
+      <b>2. Trace the mark.</b> A mark appears. Draw it in one stroke with your finger and it presses a stamp of that place into your passport.<br><br>
+      <b>3. Come back another day.</b> Return after 20 hours, file a dispatch saying what the place looks like right then, and you earn its rare momento.
+    </div>
+    <div class="note">
+      <b>Your passport</b> opens on a black world map. Collect your first stamp in a country and you can scratch that country off to reveal it.
+    </div>
+    <div class="note">
+      <b>No signal needed.</b> Cache a region under <b>Sync</b> while you have data. The map, the places, and every stamp keep working in the field. Tap ❖ on the map to see what the icons mean.
+    </div>`;
+}
+function howTo(){
+  card(`
+    <div class="grab"></div>
+    <div class="kicker">Field manual</div>
+    <h2>How to play</h2>
+    ${howToBody()}
+    <button class="btn ghost" onclick="shut()">Close</button>
+  `);
+}
+
+/* ---------- Legend ---------- */
+function catRows(){
+  return KINDS.map(k=>`<div class="lg">
+    <em>${k.gl}</em>
+    <div>
+      <b>${k.cat}</b>
+      <small>${k.desc}</small>
+      <small>Collect a <b>${k.com}</b> · return &amp; dispatch for the <b>★ ${k.rare}</b></small>
+    </div>
+  </div>`).join('');
+}
+
 function showLegend(){
   card(`
     <div class="grab"></div>
@@ -2486,7 +2609,7 @@ function importPlaces(){
       const dup = S.pois.find(q=> normName(q.name)===normName(name)
          && metres(lat,lng,q.lat,q.lng) < 150);
       if(dup){ skipped++; continue; }
-      const rgn = REGIONS.find(r=> lat>=r.bbox[0]&&lat<=r.bbox[2]&&lng>=r.bbox[1]&&lng<=r.bbox[3]);
+      const rgn = regionFor(lat,lng);
       let url = String(raw.url||'').trim();
       if(url && !/^https?:\/\//i.test(url)) url = '';
       const p = {
