@@ -6,7 +6,7 @@
 const RANGE_M   = 60;        // metres you must be within to spin
 const COOLDOWN  = 20*60*60*1000; // 20h — so a daily habit never gets blocked by clock drift
 const BUILDER_PIN = 'lemorne'; // builder mode password — change it here
-const APP_VER = 'v29';
+const APP_VER = 'v31';
 
 /* ---------- Regions you can pre-cache ---------- */
 const REGIONS = [
@@ -35,6 +35,22 @@ const REGIONS = [
    bbox:[48.30,-1.95,49.95,1.80], z:[8,9,10,11,12]},
   {id:'dday', name:'D-Day Coast (detailed)', country:'France', admin:'Normandy', icon:'🎖',
    bbox:[49.05,-1.45,49.70,-0.15], z:[9,10,11,12,13]},
+  {id:'cdg', name:'Paris Charles de Gaulle (transit)', country:'France', admin:'Île-de-France', icon:'🥐',
+   bbox:[48.97,2.49,49.05,2.63], z:[11,12,13,14]},
+  // Czech Republic
+  {id:'prague', name:'Prague', country:'Czech Republic', admin:'Prague', icon:'🏰',
+   bbox:[50.02,14.32,50.13,14.52], z:[10,11,12,13,14]},
+  // Austria
+  {id:'vienna', name:'Vienna', country:'Austria', admin:'Vienna', icon:'🎻',
+   bbox:[48.13,16.25,48.28,16.48], z:[10,11,12,13,14]},
+  // Germany
+  {id:'munich', name:'Munich', country:'Germany', admin:'Bavaria', icon:'🥨',
+   bbox:[48.05,11.35,48.25,11.70], z:[10,11,12,13,14]},
+  {id:'bavaria', name:'Bavarian Alps & the Royal Castles', country:'Germany', admin:'Bavaria', icon:'🏔',
+   bbox:[47.35,10.60,47.75,11.35], z:[10,11,12,13,14]},
+  // Switzerland
+  {id:'zrh', name:'Zurich Airport (transit)', country:'Switzerland', admin:'Zurich', icon:'🇨🇭',
+   bbox:[47.42,8.52,47.49,8.61], z:[11,12,13,14]},
   // Netherlands
   {id:'kampen', name:'Kampen & Zwolle', country:'Netherlands', admin:'Overijssel', icon:'🌷',
    bbox:[52.40,5.70,52.70,6.20], z:[10,11,12,13,14]},
@@ -148,6 +164,125 @@ function kindFor(name, cats){
    or you forgot to cache before losing signal. Wikidata results merge
    on top of these when a region is cached. */
 const SEED = {
+prague:[
+ ['seed-prg-1','Charles Bridge',50.0865,14.4114,'Baroque statues along the oldest crossing of the Vltava. Best at dawn, before the crowds.'],
+ ['seed-prg-2','Prague Astronomical Clock',50.0870,14.4208,'The Orloj has kept time on the Old Town Hall since 1410. The apostles parade on the hour.','cat:Museums & monuments'],
+ ['seed-prg-3','Church of Our Lady before Tyn',50.0881,14.4227,'The twin gothic spires over Old Town Square.'],
+ ['seed-prg-4','Prague Castle',50.0911,14.4016,'The largest ancient castle complex in the world, above the Lesser Town.'],
+ ['seed-prg-5','Golden Lane',50.0921,14.4041,'A row of tiny coloured cottages inside the castle walls. Kafka wrote at number 22.','cat:Museums & monuments'],
+ ['seed-prg-6','John Lennon Wall',50.0862,14.4069,'Repainted constantly since the 1980s, when it was a quiet act of defiance.','cat:Museums & monuments'],
+ ['seed-prg-7','Dancing House',50.0755,14.4138,'Gehry and Milunic twisted a riverside corner into a waltzing pair.'],
+ ['seed-prg-8','Wenceslas Square',50.0813,14.4258,'More boulevard than square, and the stage for 1968 and 1989 alike.'],
+ ['seed-prg-9','Petrin Lookout Tower',50.0835,14.3950,'A small cousin of the Eiffel Tower on the hill above the city.'],
+ ['seed-prg-10','Vysehrad',50.0640,14.4186,'Clifftop fort above the Vltava, with the cemetery where Dvorak lies.','cat:Forts & ruins'],
+ ['seed-prg-11','Old-New Synagogue',50.0901,14.4178,'Europe oldest active synagogue, and the attic where the Golem is said to rest.'],
+ ['seed-prg-12','Naplavka Riverbank',50.0712,14.4155,'Vaulted cellars and moored boats along the embankment.'],
+ ['seed-prg-13','Letna Park Beer Garden',50.0952,14.4166,'The best view of the bridges, from a bench with a beer.'],
+ ['seed-prg-14','DOX Centre for Contemporary Art',50.1033,14.4452,'Holesovice art space with an airship grafted onto the roof.','cat:Museums & monuments'],
+ ['seed-prg-15','Veletrzni Palace',50.1013,14.4318,'Functionalist giant holding the national modern art collection.','cat:Museums & monuments'],
+ ['seed-prg-16','Prague Zoo',50.1172,14.4100,'Terraced up a hillside in Troja, and genuinely one of the best in Europe.'],
+ ['seed-prg-17','Strahov Monastery Library',50.0859,14.3886,'Two baroque halls of books, globes, and a ceiling worth the neck ache.','cat:Museums & monuments'],
+ ['seed-prg-18','Powder Tower',50.0874,14.4276,'Gothic gate where the coronation route into the Old Town began.'],
+ ['seed-prg-19','Zizkov Television Tower',50.0811,14.4510,'Babies by David Cerny crawl up the side of it.'],
+ ['seed-prg-20','Kampa Island',50.0848,14.4088,'A mill stream, a water wheel, and the quietest corner near the bridge.','cat:Parks & gardens'],
+ ['seed-prg-21','Klementinum',50.0865,14.4165,'Jesuit complex with a baroque library hall and an astronomical tower.','cat:Museums & monuments'],
+ ['seed-prg-22','Riegrovy Sady',50.0790,14.4395,'The slope where Prague goes to watch the sun set over the castle.','cat:Parks & gardens'],
+],
+vienna:[
+ ['seed-vie-1','St Stephens Cathedral',48.2085,16.3731,'The tiled roof and south tower at the centre of the old city.'],
+ ['seed-vie-2','Schonbrunn Palace',48.1849,16.3122,'The Habsburg summer residence, 1,441 rooms of it.','cat:Museums & monuments'],
+ ['seed-vie-3','Gloriette',48.1797,16.3122,'The arcade on the hill above Schonbrunn, built from the stones of a demolished palace.','cat:Lighthouses & lookouts'],
+ ['seed-vie-4','Hofburg',48.2065,16.3657,'Winter palace of the Habsburgs for six centuries.','cat:Museums & monuments'],
+ ['seed-vie-5','Vienna State Opera',48.2026,16.3690,'Standing room tickets go on sale 80 minutes before the curtain.','cat:Casinos & theatres'],
+ ['seed-vie-6','Belvedere Palace',48.1915,16.3806,'Two baroque palaces, a formal garden, and Klimt Kiss.','cat:Museums & monuments'],
+ ['seed-vie-7','Wiener Riesenrad',48.2165,16.3958,'The Prater ferris wheel has turned since 1897.','cat:Kids & play'],
+ ['seed-vie-8','Naschmarkt',48.1983,16.3626,'A mile and a half of stalls, from pickles to Persian sweets.','cat:Markets'],
+ ['seed-vie-9','Hundertwasserhaus',48.2073,16.3936,'Undulating floors, trees growing out of windows, no straight lines anywhere.','cat:Museums & monuments'],
+ ['seed-vie-10','Karlskirche',48.1983,16.3719,'A baroque dome flanked by two columns that look borrowed from Rome.','cat:Places of worship'],
+ ['seed-vie-11','Rathausplatz Christkindlmarkt',48.2108,16.3573,'The big one, in front of the neo-gothic city hall.','cat:Markets'],
+ ['seed-vie-12','Kunsthistorisches Museum',48.2038,16.3616,'Bruegel, Vermeer, and a staircase by Klimt.'],
+ ['seed-vie-13','Albertina',48.2043,16.3682,'Durer hare, Monet lilies, and a Habsburg state apartment upstairs.','cat:Museums & monuments'],
+ ['seed-vie-14','Donauturm',48.2406,16.4108,'252 metres over the Danube, with a revolving restaurant.','cat:Bridges & towers'],
+ ['seed-vie-15','Zentralfriedhof',48.1525,16.4410,'Beethoven, Brahms, Schubert, and the Strauss family, all in one grove.','cat:Dark tourism'],
+ ['seed-vie-16','Kaisergruft',48.2060,16.3706,'The Imperial Crypt under the Capuchin church: 150 Habsburgs in pewter.','cat:Dark tourism'],
+ ['seed-vie-17','Volksgarten',48.2067,16.3608,'Rose garden laid out over Napoleon demolished fortifications.','cat:Parks & gardens'],
+ ['seed-vie-18','Augarten',48.2265,16.3787,'Baroque park with two vast flak towers still standing in it.','cat:Parks & gardens'],
+ ['seed-vie-19','Mozarthaus Vienna',48.2079,16.3754,'The only one of his Vienna flats still standing. He wrote Figaro here.','cat:Museums & monuments'],
+ ['seed-vie-20','Donauinsel',48.2270,16.4080,'A 21-kilometre artificial island built as a flood defence.','cat:Rivers & lakes'],
+],
+munich:[
+ ['seed-muc-1','Marienplatz and the Glockenspiel',48.1374,11.5755,'The figures dance at 11am, noon, and 5pm in summer.','cat:Malls & squares'],
+ ['seed-muc-2','Frauenkirche',48.1385,11.5733,'The two onion domes no building in the old city may rise above.','cat:Places of worship'],
+ ['seed-muc-3','Hofbrauhaus',48.1377,11.5799,'A beer hall since 1589, and never a quiet one.','cat:Museums & monuments'],
+ ['seed-muc-4','Eisbach Wave',48.1437,11.5869,'Surfers queue on a standing wave in a city-centre stream, all year round.','cat:Adventure & extreme'],
+ ['seed-muc-5','Chinesischer Turm',48.1527,11.5920,'Wooden pagoda in the Englischer Garten with a beer garden around its feet.','cat:Bridges & towers'],
+ ['seed-muc-6','Nymphenburg Palace',48.1583,11.5033,'Summer palace with a canal running straight at its front door.','cat:Museums & monuments'],
+ ['seed-muc-7','BMW Welt',48.1769,11.5561,'Glass double cone beside the four-cylinder tower.','cat:Museums & monuments'],
+ ['seed-muc-8','Olympiaturm',48.1756,11.5461,'The 1972 Olympic tower, with the Alps visible on a clear day.','cat:Bridges & towers'],
+ ['seed-muc-9','Viktualienmarkt',48.1352,11.5761,'Open-air food market since 1807, with a maypole in the middle.','cat:Markets'],
+ ['seed-muc-10','Deutsches Museum',48.1300,11.5833,'The largest science and technology museum in the world, on an island in the Isar.'],
+ ['seed-muc-11','Munich Residenz',48.1409,11.5783,'Ten courtyards and the Antiquarium, the grandest renaissance hall north of the Alps.','cat:Museums & monuments'],
+ ['seed-muc-12','Odeonsplatz and the Theatinerkirche',48.1427,11.5773,'Yellow baroque towers at the head of the Ludwigstrasse.','cat:Places of worship'],
+ ['seed-muc-13','Siegestor',48.1515,11.5817,'Triumphal arch, rebuilt after the war with a deliberately unfinished inscription.','cat:Museums & monuments'],
+ ['seed-muc-14','Asamkirche',48.1352,11.5696,'Two brothers built it as their private chapel and spared nothing.','cat:Places of worship'],
+ ['seed-muc-15','Sendlinger Tor',48.1333,11.5668,'One of three surviving medieval gates into the city.','cat:Forts & ruins'],
+ ['seed-muc-16','Karlsplatz',48.1396,11.5658,'Nobody calls it that. It is the Stachus, and there is a rink on it at Christmas.','cat:Malls & squares'],
+ ['seed-muc-17','Alte Pinakothek',48.1485,11.5700,'Old Masters, with the war damage left visible in the brickwork.','cat:Museums & monuments'],
+ ['seed-muc-18','Englischer Garten',48.1600,11.6000,'Bigger than Central Park, and older.','cat:Parks & gardens'],
+ ['seed-muc-19','Tierpark Hellabrunn',48.0992,11.5553,'The first zoo in the world arranged by continent.','cat:Wildlife & camps'],
+ ['seed-muc-20','The Flaucher on the Isar',48.1083,11.5508,'Gravel banks and barbecue smoke along the restored river.','cat:Rivers & lakes'],
+],
+bavaria:[
+ ['seed-bav-1','Neuschwanstein Castle',47.5576,10.7498,'Ludwig II built it as a stage set and never finished it. The tour is timed: do not be late.'],
+ ['seed-bav-2','Hohenschwangau Castle',47.5556,10.7376,'The yellow castle below, where Ludwig actually grew up.'],
+ ['seed-bav-3','Marienbrucke',47.5567,10.7530,'The footbridge over the Pollat gorge with the postcard view of Neuschwanstein. Closes in ice.','cat:Bridges & towers'],
+ ['seed-bav-4','Linderhof Palace',47.5713,10.9603,'The only one of Ludwig palaces he lived to see completed.','cat:Museums & monuments'],
+ ['seed-bav-5','Venus Grotto',47.5726,10.9560,'An artificial cave at Linderhof with a shell-shaped boat and the first electric lighting in Bavaria.','cat:Dark tourism'],
+ ['seed-bav-6','Ettal Abbey',47.5697,11.0938,'Benedictine monastery with a baroque dome and its own distillery.','cat:Places of worship'],
+ ['seed-bav-7','Oberammergau',47.5981,11.0665,'Painted house fronts and the village that has staged the Passion Play since 1634.','cat:Museums & monuments'],
+ ['seed-bav-8','Wieskirche',47.6810,10.9010,'A rococo pilgrimage church standing alone in a meadow. UNESCO listed.','cat:Places of worship'],
+ ['seed-bav-9','Zugspitze Summit',47.4211,10.9853,'The highest point in Germany, 2,962 metres, reachable by cog railway and cable car.'],
+ ['seed-bav-10','Partnach Gorge',47.4789,11.1125,'A 700-metre slot of ice and meltwater below Garmisch.'],
+ ['seed-bav-11','Garmisch Olympic Ski Jump',47.4869,11.1004,'Built for 1936, rebuilt in 2007, and used on New Year Day every year.','cat:Stadiums & circuits'],
+ ['seed-bav-12','Eibsee',47.4572,10.9800,'Green water and small islands directly under the Zugspitze.','cat:Rivers & lakes'],
+ ['seed-bav-13','Alpsee',47.5508,10.7331,'The lake below the two castles, with a path right around it.','cat:Rivers & lakes'],
+ ['seed-bav-14','Fussen Old Town',47.5692,10.7020,'Painted facades at the end of the Romantic Road.','cat:Malls & squares'],
+ ['seed-bav-15','Tegelbergbahn',47.5658,10.7637,'Cable car to a paragliding launch point above the castles.','cat:Adventure & extreme'],
+],
+cdg:[
+ ['seed-cdg-1','Paris Charles de Gaulle Terminal 2E',49.0045,2.5712,'Where the Johannesburg flight lands. France counts, even in transit.'],
+ ['seed-cdg-2','Paris Charles de Gaulle Terminal 2F',49.0040,2.5582,'The Schengen pier, and the gate for Prague.'],
+],
+zrh:[
+ ['seed-zrh-1','Zurich Airport Airside Center',47.4502,8.5617,'The connecting hub between A, B, and E gates. Fifty minutes is enough, barely.'],
+ ['seed-zrh-2','Zurich Airport Observation Deck',47.4522,8.5570,'Open-air deck on Dock B, above the apron.','cat:Lighthouses & lookouts'],
+],
+kampen:[
+ ['seed-kam-1','Koornmarktspoort',52.5551,5.9103,'The oldest of the surviving medieval town gates.','cat:Forts & ruins'],
+ ['seed-kam-2','Broederpoort',52.5583,5.9079,'Four corner turrets added when the gate stopped being purely defensive.','cat:Forts & ruins'],
+ ['seed-kam-3','Cellebroederspoort',52.5564,5.9062,'Renaissance gate, remodelled in 1617.','cat:Forts & ruins'],
+ ['seed-kam-4','Bovenkerk',52.5566,5.9110,'A full French-gothic cathedral in a town this size, which tells you how rich Kampen once was.','cat:Places of worship'],
+ ['seed-kam-5','Nieuwe Toren',52.5552,5.9140,'The leaning tower on the Oudestraat, with a carillon.','cat:Bridges & towers'],
+ ['seed-kam-6','IJssel Riverfront, Kampen',52.5536,5.9120,'The quay and the old bridge over the IJssel.'],
+ ['seed-zwo-1','Sassenpoort',52.5099,6.0949,'The last of Zwolle medieval gates, with its four turrets intact.','cat:Forts & ruins'],
+ ['seed-zwo-2','Grote of Sint-Michaelskerk',52.5129,6.0920,'Zwolle great church, with one of the finest Schnitger organs anywhere.','cat:Places of worship'],
+ ['seed-zwo-3','Peperbus',52.5143,6.0902,'The pepper pot tower, visible from everywhere in Zwolle.','cat:Bridges & towers'],
+ ['seed-zwo-4','Museum de Fundatie',52.5117,6.0937,'A classical building with an enormous tiled cloud dropped on the roof.'],
+],
+randstad:[
+ ['seed-ams-1','Rijksmuseum',52.3600,4.8852,'The Night Watch, and a cycle path running straight through the building.'],
+ ['seed-ams-2','Van Gogh Museum',52.3584,4.8811,'The largest collection of his work anywhere. Book ahead, always.'],
+ ['seed-ams-3','Anne Frank House',52.3752,4.8840,'The annexe behind the bookcase on the Prinsengracht.'],
+ ['seed-ams-4','Royal Palace Amsterdam',52.3731,4.8913,'Built as a city hall when Amsterdam was the richest port on earth.','cat:Museums & monuments'],
+ ['seed-ams-5','Vondelpark',52.3580,4.8686,'Ten million visitors a year and still somehow calm on a weekday.'],
+ ['seed-ams-6','Rembrandt House Museum',52.3693,4.9014,'The house he bought at the height of his success and lost at the bottom.'],
+ ['seed-ams-7','NEMO Science Museum',52.3738,4.9123,'Green copper hull rising out of the water, with a roof terrace that is free.'],
+ ['seed-ams-8','ADAM Lookout',52.3843,4.9006,'A swing over the edge of a tower on the north bank.'],
+ ['seed-ams-9','Begijnhof',52.3692,4.8899,'A hidden courtyard of almshouses, and the oldest wooden house in the city.','cat:Places of worship'],
+ ['seed-ams-10','Magere Brug',52.3651,4.9022,'The skinny bridge over the Amstel, lit at night.','cat:Bridges & towers'],
+ ['seed-ams-11','Heineken Experience',52.3577,4.8917,'The original brewery, now entirely given over to the brand.','cat:Museums & monuments'],
+ ['seed-ams-12','Zaanse Schans',52.4742,4.8179,'Working windmills on the Zaan, half an hour north.','cat:Museums & monuments'],
+],
 normandy:[
  ['seed-nor-1','Mont-Saint-Michel',48.6360,-1.5115,'Abbey on a tidal island, cut off by the sea at high tide.','cat:Museums & monuments'],
  ['seed-nor-2','Pointe du Hoc',49.3947,-0.9894,'Clifftop gun battery scaled by Rangers on D-Day, still cratered.','cat:Forts & ruins'],
@@ -399,6 +534,12 @@ function fetchT(url, opts, ms){
   return fetch(url, {...(opts||{}), signal:ctl.signal}).finally(()=>clearTimeout(t));
 }
 
+/* Does this error mean the phone is out of room? */
+function isQuotaErr(err){
+  const nm=(err&&err.name)||'', ms=(err&&err.message)||'';
+  return nm==='QuotaExceededError' || /quota|exceeded|storage/i.test(nm+' '+ms);
+}
+
 function metres(a,b,c,d){
   const R=6371000, p=Math.PI/180;
   const dl=(c-a)*p, dg=(d-b)*p;
@@ -474,6 +615,7 @@ async function boot(){
 
   bindNav();
   const vr=document.getElementById('ver'); if(vr) vr.textContent = 'Wayfarer '+APP_VER;
+  showStorage();
   { const hw=document.getElementById('how-inline'); if(hw) hw.innerHTML = howToBody(); }
   { const ct=document.getElementById('cats');       if(ct) ct.innerHTML = catRows(); }
   updateBuilderRow();
@@ -1865,8 +2007,17 @@ async function cacheRegion(id, onProg){
     // warm the tiles for this bbox so the map draws offline —
     // a tile failure must never mask the places that just saved.
     onProg('tiles', 0);
-    let tilesOk = true;
-    try{ await cacheTiles(r, pct=>onProg('tiles', pct)); }catch(e){ tilesOk = false; }
+    let tilesOk = true, tileNote = null;
+    try{
+      const t = await cacheTiles(r, pct=>onProg('tiles', pct));
+      const rate = t.total ? t.stored/t.total : 1;
+      if(rate < 0.9){ tilesOk = false; tileNote = `map only ${Math.round(rate*100)}% downloaded — Refresh to retry`; }
+    }catch(e){
+      tilesOk = false;
+      tileNote = e && e.storageFull
+        ? 'phone storage full — free space, then Refresh'
+        : 'map tiles failed — Refresh to retry';
+    }
 
     drawRegions();
     paint();
@@ -1875,9 +2026,9 @@ async function cacheRegion(id, onProg){
       && !document.body.classList.contains('placing');
     if(S.map && calm && !S.cacheQ.length) S.map.fitBounds([[r.bbox[1],r.bbox[0]],[r.bbox[3],r.bbox[2]]],{padding:40});
 
-    if(!tilesOk) problems.push('map tiles failed');
-    S.prog[id] = {phase:'done', pct:100,
-      note: problems.length ? `${problems.join(', ')} — Refresh to retry` : null};
+    if(tileNote) problems.push(tileNote);
+    S.prog[id] = {phase:'done', pct:100, ok:tilesOk,
+      note: problems.length ? problems.join(' · ') : null};
   }catch(e){
     S.prog[id] = {phase:'error', pct:0};
   }
@@ -2113,7 +2264,11 @@ async function cacheTiles(r, onProg){
     if(!(tjRes && tjRes.ok)) await new Promise(r=>setTimeout(r,800));
   }
   if(!tjRes || !tjRes.ok) throw new Error('tilejson unavailable');
-  await cache.put(OFM_TILEJSON, tjRes.clone());
+  try{ await cache.put(OFM_TILEJSON, tjRes.clone()); }
+  catch(err){
+    if(isQuotaErr(err)){ const e=new Error('storage full'); e.storageFull=true; throw e; }
+    throw err;
+  }
   const tj = await tjRes.json();
   const tpl = tj.tiles[0];
 
@@ -2131,14 +2286,24 @@ async function cacheTiles(r, onProg){
         urls.push(tpl.replace('{z}',z).replace('{x}',x).replace('{y}',y));
   });
   const cap = urls.slice(0,1800);
-  let done=0;
+  let done=0, stored=0, failed=0, full=false;
   for(let i=0;i<cap.length;i+=14){
     await Promise.all(cap.slice(i,i+14).map(u=>
-      fetchT(u, null, 20000).then(res=>{ if(res.ok) return cache.put(u,res); }).catch(()=>{})
+      fetchT(u, null, 20000)
+        .then(res=> res.ok ? cache.put(u,res).then(()=>{stored++;})
+                           : Promise.reject(new Error('http '+res.status)))
+        .catch(err=>{
+          // A full phone must never look like a finished download.
+          if(isQuotaErr(err)) full=true;
+          failed++;
+        })
     ));
+    if(full) break;
     done+=14;
     if(onProg) onProg(Math.min(100, Math.round(done/cap.length*100)));
   }
+  if(full){ const e=new Error('storage full'); e.storageFull=true; throw e; }
+  return {stored, failed, total:cap.length};
 }
 const lon2x=(l,z)=>Math.floor((l+180)/360*2**z);
 const lat2y=(l,z)=>Math.floor((1-Math.log(Math.tan(l*Math.PI/180)+1/Math.cos(l*Math.PI/180))/Math.PI)/2*2**z);
@@ -2488,6 +2653,153 @@ async function removePlace(id){
   if(S.marks[id]){ S.marks[id].remove(); delete S.marks[id]; }
   shut(); paint();
   toast('Place removed');
+}
+
+/* ---------- Backup and restore ----------
+   Everything lives on this phone and nowhere else. A backup is the only
+   thing standing between a lost phone and a lost passport, so it carries
+   enough to rebuild the collection on a brand new install: stamps,
+   dispatches with their photos, hand-placed and edited places, the
+   scratched countries, the wish list, and the hidden places. */
+
+async function buildBackup(){
+  const mine = S.pois.filter(p => p.id.startsWith('user-') || p.edited);
+  return {
+    wayfarer_backup: 1,
+    app: APP_VER,
+    ts: Date.now(),
+    tester: await testerName(),
+    stamps: S.stamps.map(({_iso, ...s}) => s),
+    disps:  S.disps,
+    places: mine,
+    scratched: [...W.scratched],
+    wish: [...S.wish],
+    hidden: [...S.hidden],
+  };
+}
+
+async function backupPassport(){
+  const data = await buildBackup();
+  if(!data.stamps.length && !data.places.length){
+    toast('Nothing collected yet to back up'); return;
+  }
+  const json = JSON.stringify(data);
+  const name = `wayfarer-passport-${new Date().toISOString().slice(0,10)}.json`;
+  const blob = new Blob([json], {type:'application/json'});
+  const sizeMB = (blob.size/1048576).toFixed(1);
+
+  // Share sheet first: on a phone that is where Files, email and AirDrop live.
+  try{
+    const file = new File([blob], name, {type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:'Wayfarer passport backup'});
+      toast('Backup shared');
+      return;
+    }
+  }catch(e){
+    if(e && e.name==='AbortError') return;   // user cancelled: not a failure
+  }
+  // Otherwise download it.
+  try{
+    const url = URL.createObjectURL(blob);
+    const el = document.createElement('a');
+    el.href = url; el.download = name;
+    document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 10000);
+    toast(`Backup saved (${sizeMB} MB)`);
+  }catch(e){ toast('Could not save the backup'); }
+}
+
+function restorePassport(){
+  card(`
+    <div class="grab"></div>
+    <div class="kicker">Restore</div>
+    <h2>Restore from a backup</h2>
+    <div class="note">Pick a <b>wayfarer-passport</b> file. Restoring adds what is missing and never deletes anything you already have, so it is safe to run on a phone that already has stamps.</div>
+    <input type="file" id="rs-file" accept="application/json,.json" hidden>
+    <div class="shot" id="rs-shot">Tap to choose a backup file</div>
+    <div id="rs-sum" class="about-txt muted" style="margin-top:10px"></div>
+    <button class="btn seal" id="rs-go" disabled style="opacity:.5">Restore</button>
+    <button class="btn ghost" onclick="shut()">Cancel</button>
+  `);
+  const f=$('#rs-file'), shot=$('#rs-shot'), sum=$('#rs-sum'), go=$('#rs-go');
+  let data=null;
+  shot.onclick = ()=> f.click();
+  f.onchange = e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const r = new FileReader();
+    r.onload = ()=>{
+      try{ data = JSON.parse(r.result); }catch(err){ data=null; }
+      if(!data || data.wayfarer_backup!==1){
+        data=null; sum.textContent='That file is not a Wayfarer backup.';
+        go.disabled=true; go.style.opacity=.5; return;
+      }
+      shot.textContent = file.name;
+      sum.textContent = `${(data.stamps||[]).length} stamps · ${(data.disps||[]).length} dispatches · `
+        + `${(data.places||[]).length} of your own places · ${(data.scratched||[]).length} countries scratched`
+        + (data.ts ? ` · saved ${fmtDate(data.ts)}` : '');
+      go.disabled=false; go.style.opacity=1;
+    };
+    r.readAsText(file);
+  };
+
+  go.onclick = async ()=>{
+    if(!data) return;
+    let addP=0, addS=0, addD=0;
+    for(const p of (data.places||[])){
+      if(!p || !p.id) continue;
+      const i = S.pois.findIndex(q=>q.id===p.id);
+      if(i >= 0){
+        // Already here. A hand-edited version from the backup beats the
+        // pristine seed the app ships with; otherwise leave it alone.
+        if(!p.edited) continue;
+        S.pois[i] = p; await DB.put('poi', p); addP++;
+        if(S.marks[p.id]){ S.marks[p.id].remove(); delete S.marks[p.id]; }
+        continue;
+      }
+      await DB.put('poi', p); S.pois.push(p); addP++;
+    }
+    for(const s of (data.stamps||[])){
+      if(!s || !s.id || S.stamps.some(q=>q.id===s.id)) continue;
+      await DB.put('stamp', s); S.stamps.push(s); addS++;
+    }
+    for(const d of (data.disps||[])){
+      if(!d || !d.id || S.disps.some(q=>q.id===d.id)) continue;
+      await DB.put('disp', d); S.disps.push(d); addD++;
+    }
+    if((data.scratched||[]).length){
+      data.scratched.forEach(c=>W.scratched.add(c));
+      await DB.put('meta',{k:'scratched', v:[...W.scratched]});
+    }
+    if((data.wish||[]).length){
+      data.wish.forEach(w=>S.wish.add(w));
+      await DB.put('meta',{k:'wish', v:[...S.wish]});
+    }
+    if((data.hidden||[]).length){
+      data.hidden.forEach(x=>S.hidden.add(x));
+      await DB.put('meta',{k:'hidden', v:[...S.hidden]});
+      S.pois = S.pois.filter(p=>!S.hidden.has(p.id));
+    }
+    if(data.tester) await DB.put('meta',{k:'tester', v:data.tester});
+    shut(); paint(); worldRender();
+    toast(`Restored ${addS} stamp${addS===1?'':'s'}, ${addD} dispatch${addD===1?'':'es'}, ${addP} place${addP===1?'':'s'}`);
+  };
+}
+
+/* How much of this phone the offline maps are using. Worth knowing before
+   a trip: a full phone fails tile downloads silently otherwise. */
+async function showStorage(){
+  const el = document.getElementById('s-store');
+  if(!el) return;
+  try{
+    if(!navigator.storage || !navigator.storage.estimate){ el.textContent='Offline maps stored on this phone'; return; }
+    const {usage=0, quota=0} = await navigator.storage.estimate();
+    const mb = n=> n>=1073741824 ? (n/1073741824).toFixed(1)+' GB' : Math.round(n/1048576)+' MB';
+    el.textContent = quota
+      ? `${mb(usage)} used of about ${mb(quota)} available`
+      : `${mb(usage)} used`;
+    if(quota && usage/quota > 0.85) el.textContent += ' · running low';
+  }catch(e){ el.textContent='Offline maps stored on this phone'; }
 }
 
 /* Wish list: places you want to get to. */

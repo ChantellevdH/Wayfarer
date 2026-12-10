@@ -1,6 +1,6 @@
 /* Wayfarer service worker — offline app shell + map tile cache */
 
-const SHELL = 'wf-shell-v29';
+const SHELL = 'wf-shell-v31';
 const TILES = 'wf-tiles-v2';
 
 const CORE = [
@@ -13,6 +13,7 @@ const CORE = [
   './vendor/maplibre-gl.js',
   './icon-180.png',
   './icon-192.png',
+  './icon-512.png',
 ];
 
 self.addEventListener('install', e=>{

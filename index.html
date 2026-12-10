@@ -705,10 +705,20 @@ body.placing .searchwrap{display:none}
           <button class="btn" style="width:auto;margin:0;padding:9px 13px" id="bmode-b" onclick="toggleBuilder()">Unlock</button></div>
       </div>
 
+      <div class="grp">Back up your passport</div>
+      <div class="note">Your collection lives on this phone and nowhere else. Back it up before you travel: if the phone is lost, replaced, or the app is deleted, the backup is the only way to get your stamps back.</div>
+      <div class="rows">
+        <div class="row"><em>💾</em><div><b>Back up now</b><small>Saves stamps, dispatches, photos, and your scratched countries</small></div>
+          <button class="btn" style="width:auto;margin:0;padding:9px 13px" onclick="backupPassport()">Back up</button></div>
+        <div class="row"><em>♻️</em><div><b>Restore from a backup</b><small>Adds what is missing, deletes nothing</small></div>
+          <button class="btn" style="width:auto;margin:0;padding:9px 13px" onclick="restorePassport()">Restore</button></div>
+      </div>
+
       <div class="grp">This device</div>
       <div class="rows">
         <div class="row"><em>◉</em><div><b id="s-poi">0 places cached</b><small id="s-net">Checking…</small></div></div>
         <div class="row"><em>⇅</em><div><b id="s-q">0 entries queued</b><small>Uploads when online</small></div></div>
+        <div class="row"><em>▤</em><div><b>Storage</b><small id="s-store">Checking…</small></div></div>
       </div>
       <button class="btn ghost" id="wipe">Erase all local data</button>
       <div style="text-align:center;font-size:11px;color:var(--grey);padding:16px 0 4px" id="ver"></div>
